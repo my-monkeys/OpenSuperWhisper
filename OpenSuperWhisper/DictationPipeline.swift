@@ -184,10 +184,13 @@ final class DictationPipeline: ObservableObject {
         do {
             let rawText: String
             if let clip = item.tempURL {
-                if let transcribeOverride {
-                    rawText = try await transcribeOverride(clip, settings)
-                } else {
-                    rawText = try await transcriptionService.transcribeAudio(
+                rawText = try await Self.retryingOnce(stop: { self.discarding }, onRetry: {
+                    IndicatorWindowManager.shared.flash(.info(String(localized: "Transcription failed, trying once more…")))
+                }) {
+                    if let transcribeOverride {
+                        return try await transcribeOverride(clip, settings)
+                    }
+                    return try await self.transcriptionService.transcribeAudio(
                         url: clip, settings: settings, modelOverride: item.modelOption)
                 }
             } else {
@@ -245,13 +248,14 @@ final class DictationPipeline: ObservableObject {
             // app-aware formatting rules are keyed off the app that was frontmost when the clip was
             // RECORDED — the app the user was dictating into — not whatever is frontmost now that
             // the background queue got to it. (parallel-recording)
+            let style = AppPreferences.shared.writingStyle(for: item.context.bundleID)
             if let cleanupOverride {
                 text = await cleanupOverride(text)
             } else {
                 text = await LLMPostProcessor.process(
                     text, bundleID: item.context.bundleID, translating: settings.translateToEnglish,
                     writesLists: RichListPaste.cleanupWritesLists(into: item.context.bundleID),
-                    style: AppPreferences.shared.writingStyle(for: item.context.bundleID).instructions)
+                    style: style.instructions)
             }
 
             // Trailing "press enter" voice command (opt-in): strip it and remember to press Return
@@ -302,7 +306,8 @@ final class DictationPipeline: ObservableObject {
                     id: recordingId, timestamp: timestamp, fileName: fileName,
                     finalURL: finalURL, transcription: text, rawTranscription: original.isEmpty ? nil : original,
                     status: .completed, progress: 1.0, context: item.context,
-                    modelUsed: modelUsed, wasFallback: wasFallback)
+                    modelUsed: modelUsed, wasFallback: wasFallback,
+                    styleUsed: HistoryRestyle.label(for: style))
             } else {
                 discardAudio(item.tempURL)
             }
@@ -359,6 +364,10 @@ final class DictationPipeline: ObservableObject {
             }
         } catch {
             print("Dictation transcription failed: \(error)")
+            // Said where the user looks, with the engine's own words: "Transcription failed" on
+            // its own left a user with nine failures in ten and nothing to report but that.
+            let reason = Self.failureReason(error)
+            Diag.mark("dictation failed: \(reason)")
             // Don't lose the audio on failure. When history is on, keep the recording with a .failed
             // status + retry message so it shows in the log and can be re-run with the regenerate (↻)
             // button. Otherwise discard. Either way, surface the failure — silent loss is worse.
@@ -367,13 +376,44 @@ final class DictationPipeline: ObservableObject {
                let saved = persistFailedRecording(timestamp: item.startedAt, tempURL: clip) {
                 await storeRecording(
                     id: saved.id, timestamp: saved.timestamp, fileName: saved.fileName,
-                    finalURL: saved.url, transcription: "Transcription failed — click ↻ to try again.",
+                    finalURL: saved.url,
+                    transcription: String(localized: "Transcription failed: \(reason). Click ↻ to try again."),
                     rawTranscription: nil, status: .failed, progress: 0, context: item.context,
                     modelUsed: nil, wasFallback: false)
             } else {
                 discardAudio(item.tempURL)
             }
-            IndicatorWindowManager.shared.flash(.error("Transcription failed"))
+            IndicatorWindowManager.shared.flash(.error(String(localized: "Transcription failed: \(reason)")))
+        }
+    }
+
+    /// An engine error in one line short enough for the bubble.
+    static func failureReason(_ error: Error) -> String {
+        let text = error.localizedDescription
+            .replacingOccurrences(of: "\n", with: " ")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .trimmingCharacters(in: CharacterSet(charactersIn: "."))
+        return text.count > 120 ? String(text.prefix(119)) + "…" : text
+    }
+
+    /// Runs a transcription, and once more if it throws. Engine failures are mostly passing ones
+    /// (a model still loading, a server that timed out once), and a failed dictation costs the
+    /// user a trip to the history to press ↻, then a copy and a paste by hand: someone reported
+    /// one in three to five like that. The second error is the one reported. Nothing is retried
+    /// once the dictation was thrown away, nor after a cancellation.
+    /// `onRetry` runs before the second try, so the bubble can say it is happening rather than
+    /// sit on "transcribing" for twice as long.
+    static func retryingOnce(stop: () -> Bool = { false }, onRetry: () -> Void = {},
+                             _ attempt: () async throws -> String) async throws -> String {
+        do {
+            return try await attempt()
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            guard !stop() else { throw error }
+            Diag.mark("transcription failed (\(error.localizedDescription)), trying once more")
+            onRetry()
+            return try await attempt()
         }
     }
 
@@ -384,7 +424,7 @@ final class DictationPipeline: ObservableObject {
                                 transcription: String, rawTranscription: String?,
                                 status: RecordingStatus, progress: Float,
                                 context: ContextSnapshot,
-                                modelUsed: String?, wasFallback: Bool) async {
+                                modelUsed: String?, wasFallback: Bool, styleUsed: String? = nil) async {
         // `modelUsed`/`wasFallback` are captured by the caller right after `transcribeAudio`
         // returns — NOT read here, because the `await` below can suspend long enough for another
         // transcription to overwrite them on the shared service. (parallel-recording review)
@@ -403,7 +443,8 @@ final class DictationPipeline: ObservableObject {
             sourceURL: context.fullURL,
             modelUsed: modelUsed,
             wasFallback: wasFallback,
-            rawTranscription: rawTranscription))
+            rawTranscription: rawTranscription,
+            styleUsed: styleUsed))
     }
 
     /// Move a temp recording to its permanent location after a FAILED transcription so the audio

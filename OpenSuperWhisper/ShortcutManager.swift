@@ -20,6 +20,9 @@ extension KeyboardShortcuts.Name {
     static let toggleRecordAndSubmit = Self("toggleRecordAndSubmit")
     /// Starts or stops recording a meeting (#159). Unbound by default.
     static let toggleMeeting = Self("toggleMeeting")
+    /// Steps the default writing style to the next one (#160). Unbound by default, like the
+    /// other optional shortcuts.
+    static let nextWritingStyle = Self("nextWritingStyle")
 
     /// One registration handle per recorded key combination. Names are dynamic because the
     /// number of triggers is: the combinations themselves live in `recordingTriggers`, and
@@ -210,6 +213,18 @@ class ShortcutManager {
 
         KeyboardShortcuts.onKeyUp(for: .toggleMeeting) {
             Task { @MainActor in MeetingController.shared.toggle() }
+        }
+
+        KeyboardShortcuts.onKeyUp(for: .nextWritingStyle) {
+            Task { @MainActor in
+                let prefs = AppPreferences.shared
+                let style = WritingStyle.next(after: prefs.writingStyleID, custom: prefs.customWritingStyles)
+                prefs.writingStyleID = style.id
+                NotificationCenter.default.post(name: WritingStyle.didChangeNotification, object: nil)
+                // Said on the bubble, which steps aside during a take: the style still applies
+                // to it, since cleanup reads it once the take has ended.
+                IndicatorWindowManager.shared.flash(.info(String(localized: "Style: \(WritingStyleText.name(style))")))
+            }
         }
 
         KeyboardShortcuts.onKeyUp(for: .escape) { [weak self] in

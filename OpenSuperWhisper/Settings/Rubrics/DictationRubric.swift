@@ -28,6 +28,8 @@ struct DictationRubric: View {
               keywords: "submit return enter send envoyer entrée"),
         .init(title: "Record a meeting", rubric: .dictation, advanced: true,
               keywords: "meeting call zoom teams meet transcript réunion appel visio enregistrer"),
+        .init(title: "Next writing style", rubric: .dictation, advanced: true,
+              keywords: "style shortcut cycle switch pro personal raccourci style suivant"),
         .init(title: "Paste the last dictation", rubric: .dictation, advanced: true,
               keywords: "paste last transcription again coller dernière dictée"),
         .init(title: "Confirm before cancelling", rubric: .dictation, advanced: true,
@@ -149,6 +151,16 @@ struct DictationRubric: View {
                        hint: "Starts or stops recording a meeting: you and the call on two tracks, turned into a timestamped transcript on Home. Also in the menu bar.",
                        advanced: true) {
                 TriggerRecorderField(name: .toggleMeeting,
+                                     mouseButton: $viewModel.pasteMouseButtonUnused,
+                                     modifierKey: $viewModel.pasteModifierUnused,
+                                     allowsMouse: false,
+                                     allowsModifier: false,
+                                     style: .chips)
+            }
+            SettingRow("Next writing style",
+                       hint: "Switches the default style to the next one: Raw, Pro, Personal, then yours. Applies to AI cleanup.",
+                       advanced: true) {
+                TriggerRecorderField(name: .nextWritingStyle,
                                      mouseButton: $viewModel.pasteMouseButtonUnused,
                                      modifierKey: $viewModel.pasteModifierUnused,
                                      allowsMouse: false,
