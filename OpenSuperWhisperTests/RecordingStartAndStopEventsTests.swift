@@ -193,15 +193,19 @@ final class RecordingStartAndStopEventsTests: XCTestCase {
 
     /// A switch that fails would leave the take recording from whatever macOS still uses — silent
     /// on a closed laptop lid — and a silent clip is deleted as "no speech", so the user saw
-    /// nothing to explain it (#360). This pins the reason the take is refused, in the source copy
-    /// and in a translated one, so the assertion no longer depends on the runner's language; the
-    /// abort that acts on it lives in `startRecording`.
+    /// nothing to explain it (#360). This pins the reason the take is refused, in the source copy,
+    /// and pins that another locale resolves through the catalog rather than falling back to it;
+    /// the abort that acts on it lives in `startRecording`.
     func testAFailedMicrophoneSwitchHasAReason() {
-        XCTAssertNil(AudioRecorder.microphoneSwitchBlocker(switched: true, locale: Locale(identifier: "en")))
-        XCTAssertEqual(AudioRecorder.microphoneSwitchBlocker(switched: false, locale: Locale(identifier: "en")),
+        XCTAssertNil(AudioRecorder.microphoneSwitchBlocker(inputIsChosen: true, locale: Locale(identifier: "en")))
+        let source = AudioRecorder.microphoneSwitchBlocker(inputIsChosen: false, locale: Locale(identifier: "en"))
+        XCTAssertEqual(source,
                        "Couldn't use the selected microphone. Check that it's connected and try again.")
-        XCTAssertEqual(AudioRecorder.microphoneSwitchBlocker(switched: false, locale: Locale(identifier: "fr")),
-                       "Impossible d'utiliser le micro sélectionné. Vérifiez qu'il est connecté, puis réessayez.")
+        // Lookup stability, not the translated copy: a copy edit must not break this behavior
+        // test. The fr result has to be translated and different from the source key.
+        let french = AudioRecorder.microphoneSwitchBlocker(inputIsChosen: false, locale: Locale(identifier: "fr"))
+        XCTAssertFalse(french?.isEmpty ?? true, "the fr locale must resolve to a catalog translation")
+        XCTAssertNotEqual(french, source, "the fr locale must not fall back to the source copy")
     }
 
     /// The decision that replaced trusting the Set's return value: the take may record only when

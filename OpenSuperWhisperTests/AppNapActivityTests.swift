@@ -18,8 +18,13 @@ import XCTest
 final class AppNapActivityTests: XCTestCase {
 
     private var recorder: AudioRecorder { AudioRecorder.shared }
+    /// A path a claim can point at; nothing reads or writes it.
+    private let claim = URL(fileURLWithPath: "/tmp/osw-app-nap-claim.wav")
 
     override func tearDown() {
+        // Clears the claimed URL as well as the assertion: a leftover URL reads as a live take to
+        // the production guards, and this recorder is process-wide.
+        recorder.cancelRecording()
         recorder.endRecordingActivity()
         super.tearDown()
     }
@@ -29,43 +34,40 @@ final class AppNapActivityTests: XCTestCase {
         XCTAssertFalse(recorder.isHoldingRecordingActivity)
     }
 
-    #if DEBUG
-    func testBeginningHoldsAnActivity() {
-        recorder.beginRecordingActivity()
+    func testClaimingATakeHoldsTheActivity() {
+        recorder.claimTake(fileURL: claim)
         XCTAssertTrue(recorder.isHoldingRecordingActivity)
     }
 
     func testEndingReleasesIt() {
-        recorder.beginRecordingActivity()
+        recorder.claimTake(fileURL: claim)
         recorder.endRecordingActivity()
         XCTAssertFalse(recorder.isHoldingRecordingActivity)
     }
 
-    /// The leak that matters. Two starts without a stop between them must not stack, or the second
-    /// assertion outlives every `endRecordingActivity` and App Nap stays off for good.
-    func testTwoStartsDoNotStackAssertions() {
-        recorder.beginRecordingActivity()
-        recorder.beginRecordingActivity()
+    /// The leak that matters. Two claims without a release between them must not stack, or the
+    /// second assertion outlives every `endRecordingActivity` and App Nap stays off for good.
+    func testTwoClaimsDoNotStackAssertions() {
+        recorder.claimTake(fileURL: claim)
+        recorder.claimTake(fileURL: claim)
+        XCTAssertTrue(recorder.isHoldingRecordingActivity)
         recorder.endRecordingActivity()
         XCTAssertFalse(recorder.isHoldingRecordingActivity)
     }
-    #endif
 
-    /// Ending is used both on every exit path and as the guard inside `beginRecordingActivity`,
-    /// so it has to tolerate being called with nothing held.
+    /// Ending is used on every exit path and as the guard inside `claimTake`, so it has to
+    /// tolerate being called with nothing held.
     func testEndingWithNothingHeldIsHarmless() {
         recorder.endRecordingActivity()
         recorder.endRecordingActivity()
         XCTAssertFalse(recorder.isHoldingRecordingActivity)
     }
 
-    /// Cancelling a recording releases the assertion, the same as stopping one. Esc used to be the
+    /// Cancelling a recording releases the claim, the same as stopping one. Esc used to be the
     /// only way out of the state in #98, so it must not be the path that leaks.
-    #if DEBUG
     func testCancellingARecordingReleasesTheActivity() {
-        recorder.beginRecordingActivity()
+        recorder.claimTake(fileURL: claim)
         recorder.cancelRecording()
         XCTAssertFalse(recorder.isHoldingRecordingActivity)
     }
-    #endif
 }

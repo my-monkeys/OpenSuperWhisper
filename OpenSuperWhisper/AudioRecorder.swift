@@ -149,29 +149,14 @@ class AudioRecorder: NSObject, ObservableObject {
         }
     }
     
-    #if DEBUG
-    /// Tells the system this app is doing work the user asked for, so App Nap leaves it alone.
-    /// See `take.activity`. Ending any assertion already held keeps them from stacking: a
-    /// start that never saw a matching stop would otherwise leak one and hold App Nap off for good.
-    /// Test seam: AppNapActivityTests drives begin/end directly; production claims through
-    /// `claimTake`, which writes the URL in the same critical section.
-    func beginRecordingActivity() {
-        let activity = ProcessInfo.processInfo.beginActivity(
-            options: .userInitiatedAllowingIdleSystemSleep,
-            reason: "Recording audio for dictation")
-        let previous = take.withLockUnchecked { state -> NSObjectProtocol? in
-            defer { state.activity = activity }
-            return state.activity
-        }
-        previous.map(ProcessInfo.processInfo.endActivity)
-    }
-    #endif
-
     /// Claims a start's take — its file URL and its App Nap assertion — in one critical section, so
     /// a failed older start's release can never observe the pair half-claimed and end this take's
-    /// assertion (the #98 freeze class). Ends the previous assertion after the lock, and clears the
-    /// last refusal: a take is live now, so it no longer describes the state.
-    private func claimTake(fileURL: URL) {
+    /// assertion (the #98 freeze class). Drops any older recorder reference, so a late delegate
+    /// failure cannot speak for this take before it has built its own recorder. Ends the previous
+    /// assertion after the lock, and clears the last refusal: a take is live now, so it no longer
+    /// describes the state. Internal rather than private so the hosted App Nap tests drive this
+    /// production path.
+    func claimTake(fileURL: URL) {
         let activity = ProcessInfo.processInfo.beginActivity(
             options: .userInitiatedAllowingIdleSystemSleep,
             reason: "Recording audio for dictation")
@@ -179,6 +164,7 @@ class AudioRecorder: NSObject, ObservableObject {
             defer {
                 state.url = fileURL
                 state.activity = activity
+                state.recorder = nil
             }
             return state.activity
         }
@@ -187,8 +173,7 @@ class AudioRecorder: NSObject, ObservableObject {
     }
 
     /// Releases the assertion. Safe to call when none is held, which is what makes it usable both
-    /// on every exit path and as the guard against stacking in `claimTake` (and the DEBUG
-    /// `beginRecordingActivity` seam).
+    /// on every exit path and as the guard against stacking in `claimTake`.
     func endRecordingActivity() {
         let activity = take.withLockUnchecked { state -> NSObjectProtocol? in
             defer { state.activity = nil }
@@ -214,12 +199,12 @@ class AudioRecorder: NSObject, ObservableObject {
     }
 
     /// Why a take cannot go ahead when the system input is not the chosen microphone, nil when it
-    /// is. `switched` is the verified result — a `true` from the Set alone is not proof the input
-    /// changed (see `startRecording`). Left ignored, the take recorded from whatever macOS still
-    /// used — silent on a closed laptop lid — and a silent clip is deleted as "no speech", so
-    /// the user had nothing to go on (#360). `locale` is injectable so a test can pin the copy.
-    static func microphoneSwitchBlocker(switched: Bool, locale: Locale = .current) -> String? {
-        guard !switched else { return nil }
+    /// is. `inputIsChosen` is the verified result — a `true` from the Set alone is not proof the
+    /// input changed (see `startRecording`). Left ignored, the take recorded from whatever macOS
+    /// still used — silent on a closed laptop lid — and a silent clip is deleted as "no speech",
+    /// so the user had nothing to go on (#360). `locale` is injectable so a test can pin the copy.
+    static func microphoneSwitchBlocker(inputIsChosen: Bool, locale: Locale = .current) -> String? {
+        guard !inputIsChosen else { return nil }
         return String(localized: "Couldn't use the selected microphone. Check that it's connected and try again.",
                       locale: locale)
     }
@@ -314,7 +299,7 @@ class AudioRecorder: NSObject, ObservableObject {
             let translationFailed = targetID == nil || targetID == kAudioObjectUnknown
             let inputIsChosen = Self.systemInputIsChosen(targetID: targetID, currentDefault: currentDefault)
 
-            if let blocker = Self.microphoneSwitchBlocker(switched: inputIsChosen) {
+            if let blocker = Self.microphoneSwitchBlocker(inputIsChosen: inputIsChosen) {
                 Diag.mark("recorder.micSwitch failed for \(activeMic.displayName) "
                     + (translationFailed ? "(device-ID translation failed)" : "(system input is not the chosen device)"))
                 print("Cannot start recording: \(blocker)")
@@ -772,7 +757,6 @@ class AudioRecorder: NSObject, ObservableObject {
 extension AudioRecorder: AVAudioRecorderDelegate {
     func audioRecorderDidFinishRecording(_ recorder: AVAudioRecorder, successfully flag: Bool) {
         guard !flag else { return }
-        Diag.mark("recorder.didFinishRecording failed - clip discarded")
 
         // Clearing the URL is also what the connection wait guards on, so on its own it left that
         // timer running at 20Hz with nothing to measure and no way to reach its own timeout. The
@@ -780,9 +764,32 @@ extension AudioRecorder: AVAudioRecorderDelegate {
         // AirPods reconfigure the input route out from under the recorder, which is one reliable
         // way to get here; the built-in microphone never does it, which is why it only happened
         // with AirPods.
-        take.withLockUnchecked { $0.url = nil }
-        stopConnectionMonitoring()
-        endRecordingActivity()
+        //
+        // Only the recorder this take still holds may speak for it: an abandoned or dying recorder
+        // can report late, after a newer take has claimed the shared state, and its failure must
+        // not clear that take's URL, timer or assertion — nor cancel its preview and disarm its
+        // reply. `claimTake` drops the previous recorder reference, so this also covers the window
+        // before a newer take has built its own recorder. The teardown runs under the same lock as
+        // the check, so a take that claims in between is not touched. (#360 review)
+        let ended = take.withLockUnchecked {
+            state -> (timer: DispatchSourceTimer?, activity: NSObjectProtocol?)? in
+            guard state.recorder === recorder else { return nil }
+            state.recorder = nil
+            state.url = nil
+            defer {
+                state.connectionTimer = nil
+                state.activity = nil
+            }
+            return (state.connectionTimer, state.activity)
+        }
+        guard let ended else {
+            Diag.mark("recorder.didFinishRecording ignored: this take no longer holds the recorder")
+            return
+        }
+
+        Diag.mark("recorder.didFinishRecording failed - clip discarded")
+        ended.timer?.cancel()
+        ended.activity.map(ProcessInfo.processInfo.endActivity)
         updateRecordingState(isRecording: false, isConnecting: false)
 
         Task { @MainActor in
