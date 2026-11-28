@@ -415,8 +415,13 @@ class AudioRecorder: NSObject, ObservableObject {
                 recorder.delegate = self
                 // Always on: the bubble reads it to notice a microphone that hears nothing.
                 recorder.isMeteringEnabled = true
-                // Published before `record()` so a stop landing meanwhile can reach it.
-                take.withLockUnchecked { $0.recorder = recorder }
+                // Published before `record()` so a stop landing meanwhile can reach it — but only
+                // while this start still owns the take: a newer start may have claimed it in the
+                // meantime, and this recorder must not then be mistaken for that take's by the
+                // delegate's ownership check. `abandonStartIfEnded` stops the orphan in that case.
+                take.withLockUnchecked { state in
+                    if state.url == fileURL { state.recorder = recorder }
+                }
                 recorder.record()
                 return recorder
             }
