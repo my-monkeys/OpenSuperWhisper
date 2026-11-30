@@ -318,6 +318,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableOb
         }
         
         updateStatusBarMenu()
+        applyMenuBarIconVisibility()
 
         // Registered here rather than in updateStatusBarMenu: that runs again on every language
         // or model change, so observers added there piled up one per rebuild.
@@ -325,6 +326,11 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableOb
             self,
             selector: #selector(languagePreferenceChanged),
             name: .appPreferencesLanguageChanged,
+            object: nil)
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(applyMenuBarIconVisibility),
+            name: .menuBarIconVisibilityChanged,
             object: nil)
         NotificationCenter.default.addObserver(
             self,
@@ -759,6 +765,12 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableOb
         }
     }
     
+    /// Shows or hides the menu bar icon per "Hide menu bar icon". Hidden, the app keeps running;
+    /// reopening it is the way back to the window (see `showMainWindow`).
+    @objc private func applyMenuBarIconVisibility() {
+        statusItem?.isVisible = !AppPreferences.shared.hideMenuBarIcon
+    }
+
     @objc private func statusBarButtonClicked(_ sender: Any) {
         statusItem?.button?.performClick(nil)
     }
