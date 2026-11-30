@@ -422,6 +422,12 @@ class SettingsViewModel: ObservableObject {
         }
     }
 
+    @Published var holdStartDelayMs: Double {
+        didSet {
+            AppPreferences.shared.holdStartDelayMs = Int(holdStartDelayMs)
+        }
+    }
+
     @Published var holdToRecord: Bool {
         didSet {
             AppPreferences.shared.holdToRecord = holdToRecord
@@ -1100,6 +1106,7 @@ class SettingsViewModel: ObservableObject {
         self.modifierOnlyHotkey = ModifierKey(rawValue: prefs.modifierOnlyHotkey) ?? .none
         self.mouseButtonHotkey = MouseButton(rawValue: prefs.mouseButtonHotkey) ?? .none
         self.holdToRecord = prefs.holdToRecord
+        self.holdStartDelayMs = Double(prefs.holdStartDelayMs)
         self.latchRecordingWithSpace = prefs.latchRecordingWithSpace
         self.escCancelWithoutConfirmation = prefs.escCancelWithoutConfirmation
         self.unloadWhisperModelWhenIdle = prefs.unloadWhisperModelWhenIdle
