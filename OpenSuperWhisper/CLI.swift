@@ -1,4 +1,3 @@
-import AppKit
 import Foundation
 import OpenSuperWhisperCore
 
@@ -150,8 +149,7 @@ enum CLI {
         resultOut = FileHandle(fileDescriptor: realStdout, closeOnDealloc: false)
         dup2(STDERR_FILENO, STDOUT_FILENO)
 
-        // No dock icon / activation for a CLI run.
-        NSApplication.shared.setActivationPolicy(.prohibited)
+        // Never touch NSApplication here: it initializes AppKit, which aborts in HIServices with no window server (#358).
 
         Task { @MainActor in
             let transcribe: (URL) async throws -> String
