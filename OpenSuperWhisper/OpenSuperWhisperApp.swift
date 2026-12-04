@@ -342,11 +342,12 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableOb
     private func updateStatusBarMenu() {
         let menu = NSMenu()
 
-        // The dashboard on its list; "Settings…" below opens the Settings window.
-        let transcriptionsItem = NSMenuItem(title: NSLocalizedString("Transcriptions", comment: ""),
-                                            action: #selector(openTranscriptions), keyEquivalent: "o")
-        transcriptionsItem.target = self   // without a target macOS disables the item
-        menu.addItem(transcriptionsItem)
+        // Named after what it does: as "Transcriptions" people did not see it as the way back to
+        // the window and looked for one in Settings. "Settings…" below opens the Settings window.
+        let openItem = NSMenuItem(title: NSLocalizedString("Open OpenSuperWhisper", comment: ""),
+                                  action: #selector(openMainWindowFromMenu), keyEquivalent: "o")
+        openItem.target = self   // without a target macOS disables the item
+        menu.addItem(openItem)
 
         let transcriptionLanguageItem = NSMenuItem(title: NSLocalizedString("Language", comment: ""), action: nil, keyEquivalent: "")
         languageSubmenu = NSMenu()
@@ -767,7 +768,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableOb
         MainActor.assumeIsolated { AppNavigation.shared.showSettings() }
     }
 
-    @objc private func openTranscriptions() {
+    @objc private func openMainWindowFromMenu() {
         showMainWindow()
         NotificationCenter.default.post(name: .showTranscriptions, object: nil)
     }
