@@ -13893,48 +13893,48 @@
         }
       }
     },
-    "Transcriptions": {
+    "Open OpenSuperWhisper": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Transcriptions"
+            "value": "Ouvrir OpenSuperWhisper"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Transkriptionen"
+            "value": "OpenSuperWhisper öffnen"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Transcripciones"
+            "value": "Abrir OpenSuperWhisper"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trascrizioni"
+            "value": "Apri OpenSuperWhisper"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Transcrições"
+            "value": "Abrir OpenSuperWhisper"
           }
         },
         "vi": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Bản ghi"
+            "state": "translated",
+            "value": "Mở OpenSuperWhisper"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "转写"
+            "value": "打开 OpenSuperWhisper"
           }
         }
       }
