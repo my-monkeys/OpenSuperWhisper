@@ -24197,6 +24197,98 @@
         }
       }
     },
+    "Hold before recording": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halten vor der Aufnahme"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantener antes de grabar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maintenir avant d'enregistrer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tieni premuto prima di registrare"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segurar antes de gravar"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giữ trước khi ghi âm"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "录音前按住时长"
+          }
+        }
+      }
+    },
+    "How long a hold-only shortcut must stay down before the dictation starts. Let go sooner and nothing happens. 0 starts at once.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie lange ein Nur-Halten-Kurzbefehl gedrückt bleiben muss, bevor das Diktat startet. Lässt du früher los, passiert nichts. 0 startet sofort."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuánto tiempo debe mantenerse pulsado un atajo solo de mantener antes de que empiece el dictado. Si lo sueltas antes, no pasa nada. 0 empieza al instante."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durée pendant laquelle un raccourci à maintenir doit rester enfoncé avant que la dictée démarre. Relâché plus tôt, il ne se passe rien. 0 démarre immédiatement."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per quanto tempo una scorciatoia solo da tenere premuta deve restare premuta prima che inizi la dettatura. Se la rilasci prima, non succede nulla. 0 inizia subito."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quanto tempo um atalho só de segurar precisa ficar pressionado antes de o ditado começar. Se você soltar antes, nada acontece. 0 começa na hora."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thời gian phải giữ phím tắt chỉ giữ trước khi đọc chính tả bắt đầu. Thả ra sớm hơn thì không có gì xảy ra. 0 là bắt đầu ngay."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅按住生效的快捷键需要按住多久才开始听写。提前松开则不会有任何反应。0 表示立即开始。"
+          }
+        }
+      }
+    },
     "Hold to talk, release to finish. A short tap works too: tap to start, tap again to stop.": {
       "localizations": {
         "de": {

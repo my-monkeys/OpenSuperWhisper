@@ -20,6 +20,8 @@ struct DictationRubric: View {
               keywords: "escape esc abort discard annuler échap"),
         .init(title: "Hold-only shortcuts", rubric: .dictation, advanced: true,
               keywords: "push to talk hold maintenir appui long raccourci"),
+        .init(title: "Hold before recording", rubric: .dictation, advanced: true,
+              keywords: "hold delay threshold long press wait push to talk délai maintenir appui long attente"),
         .init(title: "Hold to record", rubric: .dictation, advanced: true,
               keywords: "push to talk long press maintenir appui long"),
         .init(title: "Lock with Space", rubric: .dictation, advanced: true,
@@ -110,6 +112,14 @@ struct DictationRubric: View {
                                      allowsMultiple: true,
                                      holdOnly: true,
                                      style: .chips)
+            }
+            SettingRow("Hold before recording",
+                       hint: "How long a hold-only shortcut must stay down before the dictation starts. Let go sooner and nothing happens. 0 starts at once.",
+                       badge: viewModel.holdStartDelayMs == 0 ? nil : ("Customized", .custom),
+                       advanced: true, indented: true) {
+                SSlider(value: $viewModel.holdStartDelayMs.rubricSnapped(to: 50),
+                        range: Double(AppPreferences.holdStartDelayRange.lowerBound)...Double(AppPreferences.holdStartDelayRange.upperBound),
+                        valueLabel: "\(Int(viewModel.holdStartDelayMs)) ms")
             }
             SettingRow("Hold to record",
                        hint: "A long press on a shortcut records until you release it. Off, every press starts or stops.",
