@@ -65,7 +65,7 @@ enum SettingsArchive {
         "builtInModelFileName", "clipboardRestoreDelayMs", "contextAwareModelMode",
         "customDictionaryData", "customDictionaryEnabled",
         "dictionaryRefusedWords", "escCancelWithoutConfirmation", "fillerWordsPattern",
-        "fluidAudioModelVersion", "glassBubbleSize", "holdRecordingTriggers", "holdToRecord",
+        "fluidAudioModelVersion", "glassBubbleSize", "hideMenuBarIcon", "holdRecordingTriggers", "holdToRecord",
         "indicatorLayout", "indicatorMeterMode", "indicatorPosition", "initialPrompt",
         "latchRecordingWithSpace", "liveTranscriptionEnabled", "matchTextAroundCaret",
         "modifierOnlyHotkey", "mouseButtonHotkey", "noSpeechThreshold", "notifyWhenNoPasteTarget",

@@ -66,6 +66,7 @@ final class DefaultsKeySnapshotTests: XCTestCase {
         "glassBubbleSize",
         "groqModel",
         "hasCompletedOnboarding",
+        "hideMenuBarIcon",
         "holdRecordingTriggers",
         "holdToRecord",
         "iCloudSettingsBackupEnabled",
@@ -236,6 +237,7 @@ final class DefaultsKeySnapshotTests: XCTestCase {
         assertWrites("playSoundOnRecordStart") { prefs.playSoundOnRecordStart = true }
         assertWrites("playSoundOnRecordStop") { prefs.playSoundOnRecordStop = true }
         assertWrites("startHidden") { prefs.startHidden = true }
+        assertWrites("hideMenuBarIcon") { prefs.hideMenuBarIcon = true }
         assertWrites("liveTranscriptionEnabled") { prefs.liveTranscriptionEnabled = true }
         assertWrites("hasCompletedOnboarding") { prefs.hasCompletedOnboarding = true }
         assertWrites("feedbackPromptCampaign") { prefs.feedbackPromptCampaign = FeedbackPrompt.campaign }
@@ -417,6 +419,7 @@ final class DefaultsKeySnapshotTests: XCTestCase {
         XCTAssertEqual(prefs.playSoundOnRecordStart, false)
         XCTAssertEqual(prefs.playSoundOnRecordStop, false)
         XCTAssertEqual(prefs.startHidden, false)
+        XCTAssertEqual(prefs.hideMenuBarIcon, false)
         XCTAssertEqual(prefs.liveTranscriptionEnabled, false)
         XCTAssertEqual(prefs.hasCompletedOnboarding, false)
         XCTAssertEqual(prefs.useAsianAutocorrect, true)
