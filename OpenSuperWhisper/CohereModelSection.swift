@@ -6,8 +6,6 @@ import OpenSuperWhisperCore
 struct CohereModelSection: View {
     @ObservedObject var viewModel: SettingsViewModel
     @ObservedObject private var selection = ModelSelectionStore.shared
-    @State private var downloading: String?
-    @State private var progress: Double = 0
     @State private var downloaded = Set(CohereModels.available.map(\.id).filter(CohereModels.isDownloaded))
     @State private var failure: Failure?
 
@@ -24,9 +22,10 @@ struct CohereModelSection: View {
                          detail: "\(summary(of: model)) · \(model.sizeString)",
                          size: model.sizeString,
                          state: state(of: model),
-                         downloadDisabled: downloading != nil,
+                         downloadDisabled: viewModel.isDownloading,
                          onUse: { viewModel.selectCohere(model) },
-                         onDownload: { download(model) })
+                         onDownload: { download(model) },
+                         onCancel: viewModel.cancelDownload)
             }
             switch failure {
             case .download:
@@ -36,6 +35,10 @@ struct CohereModelSection: View {
             case nil:
                 EmptyView()
             }
+        }
+        // Whichever view started the download, the row reads the result from disk when it ends.
+        .onChange(of: viewModel.isDownloading) { _, isDownloading in
+            if !isDownloading { readDownloadedFromDisk() }
         }
     }
 
@@ -47,38 +50,31 @@ struct CohereModelSection: View {
     }
 
     private func state(of model: CohereModelOption) -> ModelRowState {
-        if downloading == model.id { return .downloading(progress: progress > 0 ? progress : nil, cancellable: false) }
+        if viewModel.isDownloading && viewModel.downloadingModelName == model.name {
+            let progress = viewModel.downloadProgress
+            return .downloading(progress: progress > 0 && progress < 1 ? progress : nil, cancellable: true)
+        }
         guard downloaded.contains(model.id) else { return .notDownloaded }
         let active = selection.active
         return active?.engine == "cohere" && active?.identifier == model.id ? .active : .downloaded
     }
 
     private func download(_ model: CohereModelOption) {
-        guard downloading == nil else { return }
         failure = nil
-        downloading = model.id
-        progress = 0
         Task {
             do {
-                // Each update hops to the main actor on its own task, so they can land out of
-                // order: only ever forward.
-                try await CohereModels.download(model.id) { value in
-                    Task { @MainActor in progress = max(progress, value) }
-                }
-                await MainActor.run {
-                    downloaded.insert(model.id)
-                    downloading = nil
-                    viewModel.selectCohere(model)
-                }
+                try await viewModel.downloadCohereModel(model)
+            } catch is CancellationError {
+                // Cancelled from the row or the sidebar: nothing to report.
             } catch {
-                await MainActor.run {
-                    downloading = nil
-                    // A failed compile leaves the files on disk, where the menus already list
-                    // the model: the row must say so too.
-                    downloaded = Set(CohereModels.available.map(\.id).filter(CohereModels.isDownloaded))
-                    failure = downloaded.contains(model.id) ? .load : .download
-                }
+                // A failed compile leaves the files on disk, where the menus already list the
+                // model, so the notice names the load rather than the connection.
+                failure = CohereModels.isDownloaded(model.id) ? .load : .download
             }
         }
+    }
+
+    private func readDownloadedFromDisk() {
+        downloaded = Set(CohereModels.available.map(\.id).filter(CohereModels.isDownloaded))
     }
 }

@@ -47,11 +47,21 @@ final class CohereTranscribeTests: XCTestCase {
         XCTAssertEqual(TranscriptionService.shared.lastUsedModel?.identifier, model.id)
     }
 
-    /// Downloads the model as Settings → Models does, unless it is already on disk, then makes it
-    /// the active one as the model row's Use button does.
+    /// Downloads the model through Settings → Models' own path, unless it is already on disk,
+    /// then makes it the active one as the model row's Use button does.
     private func use(_ model: CohereModelOption) async throws {
         if !CohereModels.isDownloaded(model.id) {
-            try await CohereModels.download(model.id) { _ in }
+            let settings = SettingsViewModel()
+            let first = Task { try await settings.downloadCohereModel(model) }
+            while !settings.isDownloading { await Task.yield() }
+            // The row and the one-download guard read this state, which outlives the Settings
+            // card: a second Download while the first runs must not start another writer into
+            // the same cache folder.
+            XCTAssertEqual(settings.downloadingModelName, model.name)
+            try await settings.downloadCohereModel(model)
+            XCTAssertTrue(settings.isDownloading, "the second call must leave the first running")
+            try await first.value
+            XCTAssertFalse(settings.isDownloading)
         }
         XCTAssertTrue(CohereModels.isDownloaded(model.id))
         ModelSelectionStore.shared.select(DictationModelOption(

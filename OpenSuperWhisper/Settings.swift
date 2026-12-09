@@ -1367,6 +1367,41 @@ class SettingsViewModel: ObservableObject {
         downloadProgress = 0.0
     }
     
+    /// Downloads a Cohere model through the same state as Parakeet's: both write into FluidAudio's
+    /// cache, which has no lock against two downloads of one model, and this state outlives the
+    /// Settings card, so switching cards neither loses the progress nor offers a second Download.
+    @MainActor
+    func downloadCohereModel(_ model: CohereModelOption) async throws {
+        guard !isDownloading else { return }
+        isDownloading = true
+        downloadingModelName = model.name
+        downloadProgress = 0.0
+
+        let task = Task {
+            // Each update hops to the main actor on its own task, so they can land out of order:
+            // only ever forward.
+            try await CohereModels.download(model.id) { progress in
+                Task { @MainActor [weak self] in
+                    guard let self, self.isDownloading, self.downloadingModelName == model.name else { return }
+                    self.downloadProgress = max(self.downloadProgress, progress)
+                }
+            }
+            try Task.checkCancellation()
+        }
+        downloadTask = task
+        defer {
+            // A cancel followed by another download has taken the state over by now.
+            if downloadTask == task {
+                isDownloading = false
+                downloadingModelName = nil
+                downloadProgress = 0.0
+                downloadTask = nil
+            }
+        }
+        try await task.value
+        selectCohere(model)
+    }
+
     @MainActor
     func downloadFluidAudioModel(_ model: SettingsFluidAudioModel) async throws {
         guard !isDownloading else { return }
