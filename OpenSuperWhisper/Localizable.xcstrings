@@ -10121,6 +10121,52 @@
         }
       }
     },
+    "The model downloaded but failed to load.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Modell wurde geladen, konnte aber nicht gestartet werden."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El modelo se descargó, pero no se pudo cargar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le modèle a été téléchargé, mais n’a pas pu être chargé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il modello è stato scaricato, ma non è stato possibile caricarlo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O modelo foi baixado, mas não pôde ser carregado."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mô hình đã tải về nhưng không thể nạp."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "模型已下载，但无法加载。"
+          }
+        }
+      }
+    },
     "The model, style and AI cleanup chosen for this site are forgotten.": {
       "localizations": {
         "fr": {

@@ -9,7 +9,13 @@ struct CohereModelSection: View {
     @State private var downloading: String?
     @State private var progress: Double = 0
     @State private var downloaded = Set(CohereModels.available.map(\.id).filter(CohereModels.isDownloaded))
-    @State private var downloadFailed = false
+    @State private var failure: Failure?
+
+    private enum Failure {
+        case download
+        /// The files arrived but Core ML could not compile or load them.
+        case load
+    }
 
     var body: some View {
         SettingsGroup("Model") {
@@ -22,8 +28,13 @@ struct CohereModelSection: View {
                          onUse: { viewModel.selectCohere(model) },
                          onDownload: { download(model) })
             }
-            if downloadFailed {
+            switch failure {
+            case .download:
                 SettingNotice("Download failed. Check your connection and try again.")
+            case .load:
+                SettingNotice("The model downloaded but failed to load.")
+            case nil:
+                EmptyView()
             }
         }
     }
@@ -44,7 +55,7 @@ struct CohereModelSection: View {
 
     private func download(_ model: CohereModelOption) {
         guard downloading == nil else { return }
-        downloadFailed = false
+        failure = nil
         downloading = model.id
         progress = 0
         Task {
@@ -62,7 +73,10 @@ struct CohereModelSection: View {
             } catch {
                 await MainActor.run {
                     downloading = nil
-                    downloadFailed = true
+                    // A failed compile leaves the files on disk, where the menus already list
+                    // the model: the row must say so too.
+                    downloaded = Set(CohereModels.available.map(\.id).filter(CohereModels.isDownloaded))
+                    failure = downloaded.contains(model.id) ? .load : .download
                 }
             }
         }
