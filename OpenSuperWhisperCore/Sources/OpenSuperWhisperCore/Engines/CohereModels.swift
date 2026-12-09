@@ -58,11 +58,25 @@ public enum CohereModels {
         MLModelConfigurationUtils.defaultModelsDirectory(for: model.repo)
     }
 
+    /// Complete on disk, by FluidAudio's own rule (its internal `ModelCache.isCacheComplete`): an
+    /// interrupted download leaves each `.mlmodelc` folder in place holding only `*.partial`
+    /// weights, so the folders existing proves nothing. A bundle needs its `coremldata.bin`, and
+    /// no `*.partial` may remain.
     public static func isDownloaded(_ id: String) -> Bool {
-        let directory = directory(for: model(for: id))
-        return ModelNames.CohereTranscribe.requiredModels.allSatisfy {
-            FileManager.default.fileExists(atPath: directory.appendingPathComponent($0).path)
+        isComplete(directory(for: model(for: id)))
+    }
+
+    static func isComplete(_ directory: URL) -> Bool {
+        let files = FileManager.default
+        let complete = ModelNames.CohereTranscribe.requiredModels.allSatisfy { name in
+            let path = directory.appendingPathComponent(name)
+            let marker = name.hasSuffix(".mlmodelc") ? path.appendingPathComponent("coremldata.bin") : path
+            return files.fileExists(atPath: marker.path)
         }
+        guard complete, let contents = files.enumerator(at: directory, includingPropertiesForKeys: nil) else {
+            return false
+        }
+        return !contents.contains { ($0 as? URL)?.pathExtension == "partial" }
     }
 
     /// Fetches the model from Hugging Face, then loads it once so Core ML compiles it now rather
