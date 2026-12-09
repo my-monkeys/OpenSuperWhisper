@@ -21,13 +21,14 @@ Each release ships **two** notarized DMGs — there is no universal binary:
 
 | DMG | Arch | Engines | Sparkle feed |
 |---|---|---|---|
-| `OpenSuperWhisper-arm64-$VERSION.dmg`  | Apple Silicon | Whisper · Parakeet · SenseVoice | `appcast.xml` |
-| `OpenSuperWhisper-x86_64-$VERSION.dmg` | Intel         | Whisper · Parakeet             | `appcast-x86_64.xml` |
+| `OpenSuperWhisper-arm64-$VERSION.dmg`  | Apple Silicon | Whisper · Parakeet · SenseVoice · Cohere | `appcast.xml` |
+| `OpenSuperWhisper-x86_64-$VERSION.dmg` | Intel         | Whisper · Parakeet                      | `appcast-x86_64.xml` |
 
 SenseVoice is excluded from x86_64 because its onnxruntime ships arm64-only (the engine is behind
 `#if arch(arm64)`; the x86_64 build strips the onnxruntime dylib and points `SUFeedURL` at the
 Intel feed). `notarize_app.sh` builds the universal native deps (autocorrect pinned to deployment
 target 14.0; whisper, llama and ggml via `Scripts/build-native.sh`) so either slice can link.
+Cohere builds into both slices but is offered on Apple Silicon only, where the Neural Engine runs it.
 
 ## Cut a release
 
