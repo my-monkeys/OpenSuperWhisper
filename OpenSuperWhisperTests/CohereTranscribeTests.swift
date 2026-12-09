@@ -5,7 +5,7 @@ import XCTest
 /// Cohere Transcribe 2.0 end to end, the way the app runs it: the model downloads through the
 /// Settings path, is chosen through the selection store, and a clip goes through
 /// `TranscriptionService`. Gated because it fetches about 505 MB (Nano) and 4 GB (2.0) on first
-/// run, and the full model takes about 4 GB of memory.
+/// run, and Core ML compiles each for minutes.
 @MainActor
 final class CohereTranscribeTests: XCTestCase {
 

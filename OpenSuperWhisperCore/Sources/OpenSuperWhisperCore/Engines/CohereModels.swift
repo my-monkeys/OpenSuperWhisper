@@ -6,7 +6,6 @@ import Foundation
 public struct CohereModelOption: Identifiable, Sendable {
     public let id: String
     public let name: String
-    public let description: String
     /// Approximate download size, MB.
     public let size: Int
 
@@ -24,18 +23,16 @@ public struct CohereModelOption: Identifiable, Sendable {
 /// Only the 2.0 checkpoints: they detect the spoken language, which the app's "Auto" needs, and
 /// the 03-2026 export takes a 1.8 GB encoder for a worse word error rate than 2.0 Nano.
 public enum CohereModels {
-    /// Lightest first: Nano is the default, the full model needs about 4 GB of memory.
+    /// Lightest first: Nano is the default.
     public static let available = [
         CohereModelOption(
             id: CohereAsrConfig.Model.transcribe2Nano.rawValue,
             name: "Cohere Transcribe 2.0 Nano",
-            description: "14 languages, light and fast",
             size: 505
         ),
         CohereModelOption(
             id: CohereAsrConfig.Model.transcribe2.rawValue,
             name: "Cohere Transcribe 2.0",
-            description: "14 languages, most accurate, needs about 5 GB of memory",
             size: 3_990
         ),
     ]

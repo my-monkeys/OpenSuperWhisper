@@ -15,7 +15,7 @@ struct CohereModelSection: View {
         SettingsGroup("Model") {
             ForEach(CohereModels.available) { model in
                 ModelRow(name: model.name,
-                         detail: "\(model.description) · \(model.sizeString)",
+                         detail: "\(summary(of: model)) · \(model.sizeString)",
                          size: model.sizeString,
                          state: state(of: model),
                          downloadDisabled: downloading != nil,
@@ -25,6 +25,13 @@ struct CohereModelSection: View {
             if downloadFailed {
                 SettingNotice("Download failed. Check your connection and try again.")
             }
+        }
+    }
+
+    private func summary(of model: CohereModelOption) -> String {
+        switch model.id {
+        case "2.0": String(localized: "14 languages, most accurate")
+        default: String(localized: "14 languages, light and fast")
         }
     }
 
