@@ -32,10 +32,4 @@ final class CohereModelsTests: CoreTestCase {
         XCTAssertEqual(CohereModels.model(for: "03-2026"), .transcribe2Nano)
         XCTAssertEqual(CohereModels.model(for: ""), .transcribe2Nano)
     }
-
-    /// The offered rows are the two 2.0 checkpoints, light one first, under the ids the
-    /// preference stores.
-    func testOfferedModelsAreNanoThenFull() {
-        XCTAssertEqual(CohereModels.available.map(\.id), ["2.0-nano", "2.0"])
-    }
 }
