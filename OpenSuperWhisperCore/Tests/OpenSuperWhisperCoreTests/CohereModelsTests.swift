@@ -36,30 +36,60 @@ final class CohereModelsTests: CoreTestCase {
     // MARK: Downloaded
 
     /// A model counts as downloaded only when it can load. An interrupted download leaves the
-    /// `.mlmodelc` folders in place holding only `*.partial` weights (FluidAudio #819, #1067);
-    /// read as downloaded, the menus would list it, its row would offer no Download to repair
-    /// it, and every dictation would fail at load.
+    /// `.mlmodelc` folders in place holding `*.partial` weights (FluidAudio #819, #1067), or with
+    /// files it had not started yet, since FluidAudio fetches several at once. Read as
+    /// downloaded, the menus would list it, its row would offer no Download to repair it, and a
+    /// bundle without its program crashes Core ML on load (FluidAudio #1147).
     func testOnlyACompleteDownloadCountsAsDownloaded() throws {
         let folder = FileManager.default.temporaryDirectory
             .appendingPathComponent("cohere-cache-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: folder) }
         let encoder = folder.appendingPathComponent("cohere_encoder.mlmodelc")
         let decoder = folder.appendingPathComponent("cohere_decoder_cache_external_v3.mlmodelc")
+        // The shape of a compiled ML Program: the program names its weights by bundle path.
+        let program = """
+            program(1.0)
+            {
+                func main<ios17>(tensor<fp16, [1, 128, 3000]> input_features) {
+                    tensor<fp16, [1024]> w = const()[name = string("w"), val = tensor<fp16, [1024]>(BLOBFILE(path = string("@model_path/weights/weight.bin"), offset = uint64(64)))];
+                } -> (w);
+            }
+            """
         for bundle in [encoder, decoder] {
             try FileManager.default.createDirectory(at: bundle.appendingPathComponent("weights"),
                                                     withIntermediateDirectories: true)
         }
         try Data("{}".utf8).write(to: folder.appendingPathComponent("vocab.json"))
+        let encoderWeights = encoder.appendingPathComponent("weights/weight.bin")
+        let decoderWeights = decoder.appendingPathComponent("weights/weight.bin")
         let partial = decoder.appendingPathComponent("weights/weight.bin.partial")
-        try Data([0]).write(to: partial)
-        XCTAssertFalse(CohereModels.isComplete(folder), "interrupted: bundles hold only partial weights")
+        try Data([1]).write(to: encoderWeights)
+        try Data([1]).write(to: partial)
+        XCTAssertFalse(CohereModels.isComplete(folder), "interrupted: the bundles hold no program yet")
+
+        // Each step below leaves exactly one thing wrong.
+        try FileManager.default.moveItem(at: partial, to: decoderWeights)
+        for bundle in [encoder, decoder] {
+            try Data([1]).write(to: bundle.appendingPathComponent("coremldata.bin"))
+        }
+        XCTAssertFalse(CohereModels.isComplete(folder), "no model.mil: Core ML would crash, not throw")
 
         for bundle in [encoder, decoder] {
-            try Data([0]).write(to: bundle.appendingPathComponent("coremldata.bin"))
+            try Data(program.dropLast(12).utf8).write(to: bundle.appendingPathComponent("model.mil"))
         }
-        XCTAssertFalse(CohereModels.isComplete(folder), "a partial weight file is still there")
+        XCTAssertFalse(CohereModels.isComplete(folder), "a model.mil cut short")
 
-        try FileManager.default.moveItem(at: partial, to: decoder.appendingPathComponent("weights/weight.bin"))
+        for bundle in [encoder, decoder] {
+            try Data(program.utf8).write(to: bundle.appendingPathComponent("model.mil"))
+        }
+        try FileManager.default.removeItem(at: decoderWeights)
+        XCTAssertFalse(CohereModels.isComplete(folder), "the decoder's weights never started")
+
+        try Data([1]).write(to: decoderWeights)
+        try Data([1]).write(to: folder.appendingPathComponent("vocab.json.partial"))
+        XCTAssertFalse(CohereModels.isComplete(folder), "a partial download is still there")
+
+        try FileManager.default.removeItem(at: folder.appendingPathComponent("vocab.json.partial"))
         XCTAssertTrue(CohereModels.isComplete(folder))
 
         try FileManager.default.removeItem(at: folder.appendingPathComponent("vocab.json"))

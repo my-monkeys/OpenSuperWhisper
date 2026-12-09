@@ -59,9 +59,9 @@ public enum CohereModels {
     }
 
     /// Complete on disk, by FluidAudio's own rule (its internal `ModelCache.isCacheComplete`): an
-    /// interrupted download leaves each `.mlmodelc` folder in place holding only `*.partial`
-    /// weights, so the folders existing proves nothing. A bundle needs its `coremldata.bin`, and
-    /// no `*.partial` may remain.
+    /// interrupted download leaves each `.mlmodelc` folder in place, holding `*.partial` weights or
+    /// missing files not yet started, so the folders existing proves nothing. Every bundle must be
+    /// loadable and no `*.partial` may remain.
     public static func isDownloaded(_ id: String) -> Bool {
         isComplete(directory(for: model(for: id)))
     }
@@ -70,13 +70,29 @@ public enum CohereModels {
         let files = FileManager.default
         let complete = ModelNames.CohereTranscribe.requiredModels.allSatisfy { name in
             let path = directory.appendingPathComponent(name)
-            let marker = name.hasSuffix(".mlmodelc") ? path.appendingPathComponent("coremldata.bin") : path
-            return files.fileExists(atPath: marker.path)
+            return name.hasSuffix(".mlmodelc") ? isLoadable(path) : files.fileExists(atPath: path.path)
         }
         guard complete, let contents = files.enumerator(at: directory, includingPropertiesForKeys: nil) else {
             return false
         }
         return !contents.contains { ($0 as? URL)?.pathExtension == "partial" }
+    }
+
+    /// An ML Program bundle Core ML can open: `coremldata.bin`, a `model.mil` ending in the brace
+    /// that closes it (a cut-short one does not), and a non-empty file for everything it names
+    /// through `@model_path/`. With one of these gone, Core ML on the Neural Engine crashes the
+    /// app instead of throwing (FluidAudio #1147), and `CoherePipeline.loadModels` does not check.
+    private static func isLoadable(_ bundle: URL) -> Bool {
+        let files = FileManager.default
+        guard files.fileExists(atPath: bundle.appendingPathComponent("coremldata.bin").path),
+              let data = files.contents(atPath: bundle.appendingPathComponent("model.mil").path),
+              let program = String(data: data, encoding: .utf8),
+              program.trimmingCharacters(in: .whitespacesAndNewlines).hasSuffix("}")
+        else { return false }
+        return program.components(separatedBy: "@model_path/").dropFirst().allSatisfy { rest in
+            let file = bundle.appendingPathComponent(String(rest.prefix { $0 != "\"" }))
+            return ((try? files.attributesOfItem(atPath: file.path)[.size] as? Int) ?? 0) > 0
+        }
     }
 
     /// Fetches the model from Hugging Face, then loads it once so Core ML compiles it now rather
