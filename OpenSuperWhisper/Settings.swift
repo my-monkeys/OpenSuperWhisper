@@ -174,6 +174,8 @@ class SettingsViewModel: ObservableObject {
     @Published var downloadProgress: Double = 0.0
     @Published var downloadingModelName: String?
     private var downloadTask: Task<Void, Error>?
+    /// Set while a Cohere download's task runs, which can outlast its cancel: see `cancelDownload`.
+    private var cohereDownloadRunning = false
     
     @Published var selectedLanguage: String {
         didSet {
@@ -1349,6 +1351,10 @@ class SettingsViewModel: ObservableObject {
     
     func cancelDownload() {
         downloadTask?.cancel()
+        // Core ML's compile does not stop on cancel, so a Cohere task can still be writing into
+        // FluidAudio's cache: it clears the download state itself when it ends, and until then
+        // no other download may start.
+        guard !cohereDownloadRunning else { return }
         if let modelName = downloadingModelName {
             if selectedEngine == "whisper", let model = downloadableModels.first(where: { $0.name == modelName }) {
                 let filename = model.filename
@@ -1389,16 +1395,20 @@ class SettingsViewModel: ObservableObject {
             try Task.checkCancellation()
         }
         downloadTask = task
+        cohereDownloadRunning = true
         defer {
-            // A cancel followed by another download has taken the state over by now.
-            if downloadTask == task {
-                isDownloading = false
-                downloadingModelName = nil
-                downloadProgress = 0.0
-                downloadTask = nil
-            }
+            cohereDownloadRunning = false
+            isDownloading = false
+            downloadingModelName = nil
+            downloadProgress = 0.0
+            downloadTask = nil
         }
-        try await task.value
+        do {
+            try await task.value
+        } catch where task.isCancelled {
+            // A cancelled transfer can surface as a URL error rather than a cancellation.
+            throw CancellationError()
+        }
         selectCohere(model)
     }
 
