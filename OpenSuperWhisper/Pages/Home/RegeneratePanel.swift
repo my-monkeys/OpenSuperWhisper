@@ -103,6 +103,7 @@ struct RegeneratePanel: View {
             case .parakeet: Text(verbatim: "Parakeet")
             case .whisper: Text(verbatim: "Whisper")
             case .senseVoice: Text(verbatim: "SenseVoice")
+            case .cohere: Text(verbatim: "Cohere")
             case .appleSpeech: Text(verbatim: "Apple Speech")
             case .remote: Text("Server")
             }

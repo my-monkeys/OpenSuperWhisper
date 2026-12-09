@@ -89,6 +89,11 @@ enum UISnapshotProbe {
             ModelSelectionStore.shared.refresh()
             return settingsWindow(.models)
         },
+        "settings-models-cohere": {
+            AppPreferences.shared.selectedEngine = "cohere"
+            ModelSelectionStore.shared.refresh()
+            return settingsWindow(.models)
+        },
         "help": { AppNavigation.shared.helpOpen = true; return AnyView(AppShellView(page: .home)) },
         "feedback-form": { feedbackCard() },
         "feedback-form-bug": { feedbackCard(stagedBug: true) },

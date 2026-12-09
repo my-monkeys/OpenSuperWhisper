@@ -152,6 +152,13 @@ class SettingsViewModel: ObservableObject {
         }
     }
 
+    func selectCohere(_ model: CohereModelOption) {
+        MainActor.assumeIsolated {
+            ModelSelectionStore.shared.select(DictationModelOption(
+                engine: "cohere", identifier: model.id, displayName: model.name))
+        }
+    }
+
     func selectAppleSpeech() {
         MainActor.assumeIsolated {
             ModelSelectionStore.shared.select(DictationModelOption(

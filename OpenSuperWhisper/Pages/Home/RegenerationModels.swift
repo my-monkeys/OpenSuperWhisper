@@ -3,7 +3,7 @@ import OpenSuperWhisperCore
 
 /// The families a regeneration model can belong to, in the order the picker groups them.
 enum RegenerationModelFamily: CaseIterable {
-    case parakeet, whisper, senseVoice, appleSpeech, remote
+    case parakeet, whisper, senseVoice, cohere, appleSpeech, remote
 }
 
 struct RegenerationModel: Equatable {
@@ -20,6 +20,7 @@ enum RegenerationModels {
         var parakeet: [DictationModelOption] = []
         var whisper: [DictationModelOption] = []
         var senseVoice: [DictationModelOption] = []
+        var cohere: [DictationModelOption] = []
         var appleSpeech: [DictationModelOption] = []
         var remote: [DictationModelOption] = []
         /// A remote server URL is set. Without one the cached model list is a leftover.
@@ -34,6 +35,7 @@ enum RegenerationModels {
             (.parakeet, candidates.parakeet),
             (.whisper, candidates.whisper),
             (.senseVoice, candidates.senseVoice),
+            (.cohere, candidates.cohere),
             (.appleSpeech, candidates.appleSpeech),
             (.remote, remote),
         ]
@@ -48,6 +50,7 @@ enum RegenerationModels {
             parakeet: ModelCatalog.parakeetModels(),
             whisper: ModelCatalog.whisperModels(),
             senseVoice: ModelCatalog.senseVoiceModels(),
+            cohere: ModelCatalog.cohereModels(),
             appleSpeech: ModelCatalog.appleSpeechModels(forLanguage: prefs.whisperLanguage),
             remote: ModelCatalog.remoteModels(),
             remoteConfigured: !prefs.remoteServerURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty

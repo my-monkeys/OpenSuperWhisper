@@ -37,14 +37,16 @@ final class RegenerationModelsTests: XCTestCase {
             parakeet: [option("fluidaudio", "v3")],
             whisper: [option("whisper", "/models/ggml-base.bin"), option("whisper", "/models/ggml-small.bin")],
             senseVoice: [option("sensevoice", "default")],
+            cohere: [option("cohere", "2.0-nano")],
             appleSpeech: [option("apple", "default")],
             remote: [option("remote", "whisper-1")],
             remoteConfigured: true))
 
         XCTAssertEqual(models.map(\.family),
-                       [.parakeet, .whisper, .whisper, .senseVoice, .appleSpeech, .remote])
+                       [.parakeet, .whisper, .whisper, .senseVoice, .cohere, .appleSpeech, .remote])
         XCTAssertEqual(models.map(\.option.identifier),
-                       ["v3", "/models/ggml-base.bin", "/models/ggml-small.bin", "default", "default", "whisper-1"])
+                       ["v3", "/models/ggml-base.bin", "/models/ggml-small.bin", "default", "2.0-nano",
+                        "default", "whisper-1"])
     }
 
     func testAppleSpeechNeedsItsAssetsForTheLanguage() {

@@ -12,10 +12,12 @@ final class EngineFactoryTests: XCTestCase {
 
     private typealias Kind = TranscriptionService.EngineKind
 
-    private func kind(_ id: String, senseVoice: Bool = true, appleSpeech: Bool = true) -> Kind {
+    private func kind(_ id: String, senseVoice: Bool = true, appleSpeech: Bool = true,
+                      cohere: Bool = true) -> Kind {
         TranscriptionService.engineKind(forSelectedEngine: id,
                                         senseVoiceAvailable: senseVoice,
-                                        appleSpeechAvailable: appleSpeech)
+                                        appleSpeechAvailable: appleSpeech,
+                                        cohereAvailable: cohere)
     }
 
     func testEveryPersistedIdGetsItsEngine() {
@@ -24,6 +26,7 @@ final class EngineFactoryTests: XCTestCase {
         XCTAssertEqual(kind("sensevoice"), .senseVoice)
         XCTAssertEqual(kind("remote"), .remote)
         XCTAssertEqual(kind("apple"), .appleSpeech)
+        XCTAssertEqual(kind("cohere"), .cohere)
     }
 
     /// SenseVoice ships arm64 only; an Intel Mac that synced the pref gets Whisper.
@@ -36,10 +39,15 @@ final class EngineFactoryTests: XCTestCase {
         XCTAssertEqual(kind("apple", appleSpeech: false), .whisper)
     }
 
+    /// Cohere is offered on Apple Silicon only; an Intel Mac that synced the pref gets Whisper.
+    func testCohereFallsBackToWhisperWhereItIsNotOffered() {
+        XCTAssertEqual(kind("cohere", cohere: false), .whisper)
+    }
+
     /// The gates only affect their own engine.
     func testGatesDoNotTouchOtherIds() {
         for id in ["whisper", "fluidaudio", "remote"] {
-            XCTAssertEqual(kind(id, senseVoice: false, appleSpeech: false), kind(id), id)
+            XCTAssertEqual(kind(id, senseVoice: false, appleSpeech: false, cohere: false), kind(id), id)
         }
     }
 
@@ -63,6 +71,13 @@ final class EngineFactoryTests: XCTestCase {
         XCTAssertFalse(TranscriptionService.isSenseVoiceCompiled)
         XCTAssertEqual(TranscriptionService.engineKind(forSelectedEngine: "sensevoice"), .whisper)
 #endif
+#if arch(arm64)
+        XCTAssertTrue(TranscriptionService.isCohereAvailable)
+        XCTAssertEqual(TranscriptionService.engineKind(forSelectedEngine: "cohere"), .cohere)
+#else
+        XCTAssertFalse(TranscriptionService.isCohereAvailable)
+        XCTAssertEqual(TranscriptionService.engineKind(forSelectedEngine: "cohere"), .whisper)
+#endif
         var appleSpeechExpected = false
 #if canImport(FoundationModels)
         if #available(macOS 26.0, *) { appleSpeechExpected = true }
@@ -85,6 +100,8 @@ final class EngineFactoryTests: XCTestCase {
         XCTAssertTrue(fluid is FluidAudioEngine)
         let remote = await TranscriptionService.buildEngine(.remote)
         XCTAssertTrue(remote is RemoteEngine)
+        let cohere = await TranscriptionService.buildEngine(.cohere)
+        XCTAssertTrue(cohere is CohereEngine)
 #if arch(arm64)
         let senseVoice = await TranscriptionService.buildEngine(.senseVoice)
         XCTAssertTrue(senseVoice is SenseVoiceEngine)

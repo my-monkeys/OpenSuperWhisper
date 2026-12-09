@@ -48,6 +48,7 @@ final class DefaultsKeySnapshotTests: XCTestCase {
         "builtInModelFileName",
         "cachedRemoteModels",
         "clipboardRestoreDelayMs",
+        "cohereModel",
         "contextAwareModelMode",
         "crashReportMode",
         "customDictionaryData",
@@ -203,6 +204,7 @@ final class DefaultsKeySnapshotTests: XCTestCase {
         }
         assertWrites("selectedWhisperModelPath") { prefs.selectedWhisperModelPath = "/m.bin" }
         assertWrites("fluidAudioModelVersion") { prefs.fluidAudioModelVersion = "v2" }
+        assertWrites("cohereModel") { prefs.cohereModel = "2.0" }
         assertWrites("whisperLanguage") { prefs.whisperLanguage = "fr" }
         assertWrites("writingStyleID") { prefs.writingStyleID = WritingStyle.proID }
         assertWrites("customWritingStylesData") {
@@ -392,6 +394,7 @@ final class DefaultsKeySnapshotTests: XCTestCase {
         XCTAssertNil(prefs.selectedWhisperModelPath)
         XCTAssertNil(prefs.selectedModelPath)
         XCTAssertEqual(prefs.fluidAudioModelVersion, "v3")
+        XCTAssertEqual(prefs.cohereModel, "2.0-nano")
         XCTAssertEqual(prefs.whisperLanguage, "en")
         XCTAssertEqual(prefs.translateToEnglish, false)
         XCTAssertEqual(prefs.suppressBlankAudio, true)
