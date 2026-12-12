@@ -61,6 +61,10 @@ class ShortcutManager {
     /// The stop of a take that has ended but is still recording its tail.
     private var pendingStop: Task<Void, Never>?
     private var holdWorkItem: DispatchWorkItem?
+    /// A hold-only press waiting out `holdStartDelayMs` before it starts a recording.
+    private var pendingHoldStart: DispatchWorkItem?
+    /// Whether a hold-only press is still waiting out its start delay. For tests.
+    var isWaitingForHoldStart: Bool { pendingHoldStart != nil }
     private let holdThreshold: TimeInterval = 0.3
     private var holdMode = false
     private var useModifierOnlyHotkey = false
@@ -503,8 +507,31 @@ class ShortcutManager {
     }
 
     /// `holdOnly` is for the hold-only triggers: the recording lasts exactly as long as the key
-    /// is down, with no tap-to-toggle window, whatever `holdToRecord` says.
-    private func handleKeyDown(holdOnly: Bool = false) {
+    /// is down, with no tap-to-toggle window, whatever `holdToRecord` says. With a start delay
+    /// set, a hold-only press that would start a take waits it out first; let go sooner and the
+    /// press is dropped. A press that would stop or latch a running take acts at once.
+    /// Internal so tests can press a trigger without an event tap.
+    func handleKeyDown(holdOnly: Bool = false) {
+        let delayMs = min(max(AppPreferences.shared.holdStartDelayMs, 0), AppPreferences.holdStartDelayRange.upperBound)
+        guard holdOnly, delayMs > 0, activeVm == nil else {
+            pendingHoldStart?.cancel()
+            pendingHoldStart = nil
+            performKeyDown(holdOnly: holdOnly)
+            return
+        }
+        // Auto-repeat or a second hold key while waiting: keep the first timer.
+        guard pendingHoldStart == nil else { return }
+        let item = DispatchWorkItem { [weak self] in
+            guard let self, self.pendingHoldStart != nil else { return }
+            self.pendingHoldStart = nil
+            Diag.mark("hold-only held \(delayMs)ms → start")
+            self.performKeyDown(holdOnly: true)
+        }
+        pendingHoldStart = item
+        DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(delayMs), execute: item)
+    }
+
+    private func performKeyDown(holdOnly: Bool) {
         holdWorkItem?.cancel()
         holdMode = false
 
@@ -569,7 +596,13 @@ class ShortcutManager {
         }
     }
     
-    private func handleKeyUp(holdOnly: Bool = false) {
+    func handleKeyUp(holdOnly: Bool = false) {
+        if holdOnly, let pending = pendingHoldStart {
+            pending.cancel()
+            pendingHoldStart = nil
+            Diag.mark("hold-only released before the start delay → ignored")
+            return
+        }
         holdWorkItem?.cancel()
         holdWorkItem = nil
         

@@ -533,6 +533,13 @@ final class AppPreferences {
     @UserDefault(key: "holdRecordingTriggers", defaultValue: "")
     var holdRecordingTriggers: String
 
+    /// How long a hold-only trigger must stay down before the recording starts. Released sooner,
+    /// nothing happens, so a brief press of a key that also has another use (Right ⌥, Fn) no
+    /// longer opens a dictation. Zero starts on the press, as before.
+    @UserDefault(key: "holdStartDelayMs", defaultValue: 0)
+    var holdStartDelayMs: Int
+    static let holdStartDelayRange = 0...1500
+
     /// Single modifier for the same dictate-and-submit action. (#50)
     @UserDefault(key: "submitModifierOnlyHotkey", defaultValue: "none")
     var submitModifierOnlyHotkey: String
