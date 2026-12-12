@@ -152,6 +152,13 @@ class SettingsViewModel: ObservableObject {
         }
     }
 
+    func selectCohere(_ model: CohereModelOption) {
+        MainActor.assumeIsolated {
+            ModelSelectionStore.shared.select(DictationModelOption(
+                engine: "cohere", identifier: model.id, displayName: model.name))
+        }
+    }
+
     func selectAppleSpeech() {
         MainActor.assumeIsolated {
             ModelSelectionStore.shared.select(DictationModelOption(
@@ -167,6 +174,8 @@ class SettingsViewModel: ObservableObject {
     @Published var downloadProgress: Double = 0.0
     @Published var downloadingModelName: String?
     private var downloadTask: Task<Void, Error>?
+    /// Set while a Cohere download's task runs, which can outlast its cancel: see `cancelDownload`.
+    private var cohereDownloadRunning = false
     
     @Published var selectedLanguage: String {
         didSet {
@@ -1342,6 +1351,10 @@ class SettingsViewModel: ObservableObject {
     
     func cancelDownload() {
         downloadTask?.cancel()
+        // Core ML's compile does not stop on cancel, so a Cohere task can still be writing into
+        // FluidAudio's cache: it clears the download state itself when it ends, and until then
+        // no other download may start.
+        guard !cohereDownloadRunning else { return }
         if let modelName = downloadingModelName {
             if selectedEngine == "whisper", let model = downloadableModels.first(where: { $0.name == modelName }) {
                 let filename = model.filename
@@ -1360,6 +1373,45 @@ class SettingsViewModel: ObservableObject {
         downloadProgress = 0.0
     }
     
+    /// Downloads a Cohere model through the same state as Parakeet's: both write into FluidAudio's
+    /// cache, which has no lock against two downloads of one model, and this state outlives the
+    /// Settings card, so switching cards neither loses the progress nor offers a second Download.
+    @MainActor
+    func downloadCohereModel(_ model: CohereModelOption) async throws {
+        guard !isDownloading else { return }
+        isDownloading = true
+        downloadingModelName = model.name
+        downloadProgress = 0.0
+
+        let task = Task {
+            // Each update hops to the main actor on its own task, so they can land out of order:
+            // only ever forward.
+            try await CohereModels.download(model.id) { progress in
+                Task { @MainActor [weak self] in
+                    guard let self, self.isDownloading, self.downloadingModelName == model.name else { return }
+                    self.downloadProgress = max(self.downloadProgress, progress)
+                }
+            }
+            try Task.checkCancellation()
+        }
+        downloadTask = task
+        cohereDownloadRunning = true
+        defer {
+            cohereDownloadRunning = false
+            isDownloading = false
+            downloadingModelName = nil
+            downloadProgress = 0.0
+            downloadTask = nil
+        }
+        do {
+            try await task.value
+        } catch where task.isCancelled {
+            // A cancelled transfer can surface as a URL error rather than a cancellation.
+            throw CancellationError()
+        }
+        selectCohere(model)
+    }
+
     @MainActor
     func downloadFluidAudioModel(_ model: SettingsFluidAudioModel) async throws {
         guard !isDownloading else { return }

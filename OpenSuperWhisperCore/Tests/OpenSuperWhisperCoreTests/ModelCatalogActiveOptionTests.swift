@@ -38,6 +38,17 @@ final class ModelCatalogActiveOptionTests: CoreTestCase {
                        DictationModelOption(engine: "apple", identifier: "default", displayName: "Apple Speech"))
     }
 
+    /// The stored checkpoint is the identifier. One the app does not offer reads back as Nano,
+    /// the model the engine loads for it, so the menu tick matches what transcribes.
+    func testCohereIsItsCheckpoint() {
+        prefs.selectedEngine = "cohere"
+        prefs.cohereModel = "2.0"
+        XCTAssertEqual(ModelCatalog.activeOption(),
+                       DictationModelOption(engine: "cohere", identifier: "2.0", displayName: "Cohere Transcribe 2.0"))
+        prefs.cohereModel = "03-2026"
+        XCTAssertEqual(ModelCatalog.activeOption()?.identifier, "2.0-nano")
+    }
+
     func testARemoteModelIsTrimmed() {
         prefs.selectedEngine = "remote"
         prefs.remoteServerModel = "  whisper-1 \n"
