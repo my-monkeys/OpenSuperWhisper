@@ -87,10 +87,36 @@ public enum LLMPostProcessor {
                                                 vocabulary: vocabulary)
         else { return text }
 
-        let backend = currentBackend()
+        let shipped = shippedInstructions(generalCleanup: general,
+                                          generalPrompt: prefs.aiPostProcessingPrompt,
+                                          profile: prof,
+                                          closingPrompt: prefs.aiPostProcessingClosing,
+                                          translating: translating,
+                                          translationPrompt: prefs.aiPostProcessingTranslation,
+                                          vocabulary: vocabulary)
+        return await run(text, system: system, shipped: shipped, backend: currentBackend(),
+                         condensingAllowed: prof != nil).text
+    }
+
+    /// What one cleanup pass ended in: the text to paste and, when it is the raw transcription,
+    /// why. `modelOutput` is what the backend answered before any guard looked at it.
+    public struct Outcome: Sendable {
+        public enum Kind: String, Sendable {
+            case cleaned, notReady, blank, echo, lengthGuard, failed
+        }
+        public let text: String
+        public let kind: Kind
+        public let modelOutput: String?
+        public let error: String?
+    }
+
+    /// The backend call and every guard on its answer, shared by `process` and the Debug
+    /// comparison harness so both measure the same thing.
+    static func run(_ text: String, system: String, shipped: String, backend: LLMCleanupBackend,
+                    condensingAllowed: Bool) async -> Outcome {
         guard backend.isReady else {
             print("AI post-processing skipped, \(backend) is not ready: using the raw transcription")
-            return text
+            return Outcome(text: text, kind: .notReady, modelOutput: nil, error: nil)
         }
 
         do {
@@ -102,28 +128,21 @@ public enum LLMPostProcessor {
             // on top of that runs only for backends that ask for it (the small built-in model), and
             // an active app profile relaxes its shrink floor because those rules condense on
             // purpose — see `passesLengthGuard`.
-            guard !result.isEmpty else { return text }
+            guard !result.isEmpty else { return Outcome(text: text, kind: .blank, modelOutput: raw, error: nil) }
             // Every backend, whatever the input length: a model with next to nothing to correct
             // can answer with its own instructions, which would then be pasted (#147).
-            let shipped = shippedInstructions(generalCleanup: general,
-                                              generalPrompt: prefs.aiPostProcessingPrompt,
-                                              profile: prof,
-                                              closingPrompt: prefs.aiPostProcessingClosing,
-                                              translating: translating,
-                                              translationPrompt: prefs.aiPostProcessingTranslation,
-                                              vocabulary: vocabulary)
             if echoesPrompt(output: result, system: shipped, input: text) {
                 print("AI post-processing returned its own instructions, using the raw transcription")
-                return text
+                return Outcome(text: text, kind: .echo, modelOutput: raw, error: nil)
             }
             if backend.enforcesLengthRatio,
-               !passesLengthGuard(input: text, output: result, condensingAllowed: prof != nil) {
-                return text
+               !passesLengthGuard(input: text, output: result, condensingAllowed: condensingAllowed) {
+                return Outcome(text: text, kind: .lengthGuard, modelOutput: raw, error: nil)
             }
-            return result
+            return Outcome(text: result, kind: .cleaned, modelOutput: raw, error: nil)
         } catch {
             print("AI post-processing failed, using the raw transcription: \(error)")
-            return text
+            return Outcome(text: text, kind: .failed, modelOutput: nil, error: "\(error)")
         }
     }
 
@@ -233,13 +252,22 @@ public enum LLMPostProcessor {
         return sections.joined(separator: "\n\n")
     }
 
+    public static let listInstruction = """
+        If the speaker enumerates three or more separate items, such as things to buy, tasks, \
+        steps or agenda points, turn that enumeration into a list: one item per line starting \
+        with "- ", or with "1. ", "2. " when the speaker numbered them or gave an order. The words \
+        that introduce the list go on their own line before it. The list replaces the sentence it \
+        came from: never write both. Questions, opinions and stories stay as sentences.
+        """
+
     static func assembleSystemPrompt(generalCleanup: Bool,
                                      generalPrompt: String,
                                      profile: AppContextProfile?,
                                      closingPrompt: String = "",
                                      translating: Bool = false,
                                      translationPrompt: String = "",
-                                     vocabulary: [String] = []) -> String? {
+                                     vocabulary: [String] = [],
+                                     writesLists: Bool = false) -> String? {
         guard generalCleanup || profile != nil else { return nil }
 
         var sections: [String] = []
@@ -258,6 +286,9 @@ public enum LLMPostProcessor {
         // the translation note, and one the closing guardrail must still come after.
         if let spellings = vocabularySection(vocabulary) {
             sections.append(spellings)
+        }
+        if writesLists {
+            sections.append(listInstruction)
         }
         if let profile = profile {
             sections.append("App-specific formatting rules:\n\(profile.instructions)")

@@ -31,13 +31,17 @@ public final class BuiltInLlamaBackend: LLMCleanupBackend {
     /// `inferenceQueue`-confined.
     private var loadedFileName: String?
 
-    init(computePolicy: ComputePolicy) {
+    /// Debug comparison only: a model chosen by the caller instead of the one in Settings.
+    private let modelOverride: LLMModelDescriptor?
+
+    init(computePolicy: ComputePolicy, modelOverride: LLMModelDescriptor? = nil) {
         self.computePolicy = computePolicy
+        self.modelOverride = modelOverride
     }
 
     /// The model the user picked in Settings.
     private var selectedModel: LLMModelDescriptor {
-        LLMModelManager.model(fileName: CoreAccess.preferences.builtInModelFileName)
+        modelOverride ?? LLMModelManager.model(fileName: CoreAccess.preferences.builtInModelFileName)
     }
 
     /// Ready once the selected model is on disk. The context itself loads on first `generate`.
