@@ -5,6 +5,19 @@
     <description>Updates for OpenSuperWhisper — Intel (x86_64) builds</description>
     <language>en</language>
     <item>
+      <title>0.15.6</title>
+      <link>https://github.com/my-monkeys/OpenSuperWhisper/releases/tag/v0.15.6</link>
+      <sparkle:version>77</sparkle:version>
+      <sparkle:shortVersionString>0.15.6</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <pubDate>Thu, 17 Dec 2026 14:16:24 +0000</pubDate>
+      <enclosure
+        url="https://github.com/my-monkeys/OpenSuperWhisper/releases/download/v0.15.6/OpenSuperWhisper-x86_64-0.15.6.dmg"
+        sparkle:edSignature="pbzkTk8DhY1ulKiPJBuCKWUcTz9uCWDM+tcxYdw3jNSzXWFVqY35xSy+SFNruCZ/F00+KHBPOP21VuFPFjdIDw=="
+        length="30360563"
+        type="application/octet-stream" />
+    </item>
+    <item>
       <title>0.15.5</title>
       <link>https://github.com/my-monkeys/OpenSuperWhisper/releases/tag/v0.15.5</link>
       <sparkle:version>76</sparkle:version>
