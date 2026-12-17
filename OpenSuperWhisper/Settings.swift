@@ -336,6 +336,13 @@ class SettingsViewModel: ObservableObject {
         }
     }
 
+    @Published var hideMenuBarIcon: Bool {
+        didSet {
+            AppPreferences.shared.hideMenuBarIcon = hideMenuBarIcon
+            NotificationCenter.default.post(name: .menuBarIconVisibilityChanged, object: nil)
+        }
+    }
+
     @Published var submitMouseButtonHotkey: MouseButton {
         didSet {
             AppPreferences.shared.submitMouseButtonHotkey = submitMouseButtonHotkey.rawValue
@@ -1085,6 +1092,7 @@ class SettingsViewModel: ObservableObject {
         self.playSoundOnRecordStart = prefs.playSoundOnRecordStart
         self.playSoundOnRecordStop = prefs.playSoundOnRecordStop
         self.startHidden = prefs.startHidden
+        self.hideMenuBarIcon = prefs.hideMenuBarIcon
         self.indicatorPosition = prefs.indicatorPosition
         self.indicatorMeterMode = prefs.indicatorMeterMode
         self.textScale = prefs.textScale

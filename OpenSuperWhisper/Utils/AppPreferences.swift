@@ -464,6 +464,11 @@ final class AppPreferences {
     @UserDefault(key: "startHidden", defaultValue: false)
     var startHidden: Bool
 
+    /// Keep the icon out of the menu bar. The app runs as before: the shortcut works, and opening
+    /// the app again (Finder, Spotlight, the Dock) brings up its window, Settings included.
+    @UserDefault(key: "hideMenuBarIcon", defaultValue: false)
+    var hideMenuBarIcon: Bool
+
     /// Show the transcription live (in the indicator) while recording. Parakeet only; opt-in.
     @UserDefault(key: "liveTranscriptionEnabled", defaultValue: false)
     var liveTranscriptionEnabled: Bool

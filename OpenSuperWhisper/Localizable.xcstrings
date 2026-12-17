@@ -37123,6 +37123,98 @@
         }
       }
     },
+    "Hide menu bar icon": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menüleistensymbol ausblenden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ocultar el icono de la barra de menús"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masquer l'icône de la barre de menus"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nascondi l'icona nella barra dei menu"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ocultar o ícone da barra de menus"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ẩn biểu tượng trên thanh menu"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐藏菜单栏图标"
+          }
+        }
+      }
+    },
+    "The app keeps running and the shortcut still works. Open the app again to get its window and Settings back.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die App läuft weiter und der Kurzbefehl funktioniert weiterhin. Öffne die App erneut, um ihr Fenster und die Einstellungen zurückzubekommen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La app sigue funcionando y el atajo sigue activo. Vuelve a abrir la app para recuperar su ventana y los Ajustes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'app continue de tourner et le raccourci fonctionne toujours. Rouvrez l'app pour retrouver sa fenêtre et les Réglages."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'app continua a funzionare e la scorciatoia resta attiva. Riapri l'app per ritrovare la sua finestra e le Impostazioni."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O app continua rodando e o atalho continua funcionando. Abra o app de novo para ter a janela e as Configurações de volta."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ứng dụng vẫn chạy và phím tắt vẫn hoạt động. Mở lại ứng dụng để lấy lại cửa sổ và Cài đặt."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "应用会继续运行，快捷键依然有效。再次打开应用即可找回它的窗口和设置。"
+          }
+        }
+      }
+    },
     "Start recording": {
       "localizations": {
         "de": {

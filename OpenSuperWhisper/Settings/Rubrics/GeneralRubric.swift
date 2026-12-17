@@ -16,6 +16,8 @@ struct GeneralRubric: View {
               keywords: "launch at login startup démarrage ouvrir à la connexion session"),
         .init(title: "Start in the menu bar", rubric: .general,
               keywords: "hidden menu bar barre des menus démarrer caché fenêtre"),
+        .init(title: "Hide menu bar icon", rubric: .general,
+              keywords: "menu bar icon status item tray hide masquer icône barre des menus"),
         .init(title: "Settings file", rubric: .general,
               keywords: "export import backup json sauvegarde exporter importer fichier réglages"),
         .init(title: "GitHub sync", rubric: .general,
@@ -75,6 +77,10 @@ struct GeneralRubric: View {
             SettingRow("Start in the menu bar",
                        hint: "At login, open without the main window. Opening the app yourself shows it.") {
                 SSwitch(isOn: $viewModel.startHidden)
+            }
+            SettingRow("Hide menu bar icon",
+                       hint: "The app keeps running and the shortcut still works. Open the app again to get its window and Settings back.") {
+                SSwitch(isOn: $viewModel.hideMenuBarIcon)
             }
         }
     }

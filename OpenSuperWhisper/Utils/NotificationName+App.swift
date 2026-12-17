@@ -12,4 +12,6 @@ extension Notification.Name {
     /// Posted when Translate-to-English changes (via TranslateStore), so an open Settings
     /// window re-syncs. Language reuses `appPreferencesLanguageChanged`.
     static let translateSettingDidChange = Notification.Name("TranslateSettingDidChange")
+    /// "Hide menu bar icon" changed, so the status item shows or hides without a relaunch.
+    static let menuBarIconVisibilityChanged = Notification.Name("MenuBarIconVisibilityChanged")
 }
