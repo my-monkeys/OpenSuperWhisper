@@ -86,6 +86,8 @@ public enum EngineCapabilities {
         "remote": .remoteExcluded,
         "sensevoice": .none,
         "apple": .none,
+        // An encoder-decoder with no input for a vocabulary or free text.
+        "cohere": .none,
     ]
 
     /// Every engine id this build knows, sorted so the order does not depend on hashing.
@@ -147,6 +149,10 @@ public enum EngineCapabilities {
             return ["auto"] + (cached.isEmpty ? ["en"] : cached)
         case "sensevoice":
             return ["auto", "zh", "en", "ja", "ko", "yue"]
+        case "cohere":
+            // Both 2.0 models: their 14 languages, and "auto" for their own detection.
+            return ["auto", "en", "fr", "de", "es", "it", "pt", "nl", "pl", "el", "ar", "ja", "zh",
+                    "ko", "vi"]
         case "fluidaudio":
             return fluidAudioModelVersion == "v2"
                 ? ["en"]

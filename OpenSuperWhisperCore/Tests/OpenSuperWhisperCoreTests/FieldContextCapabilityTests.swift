@@ -10,11 +10,11 @@ import XCTest
 /// avoids depending on an answer I cannot verify on this machine.
 final class FieldContextCapabilityTests: CoreTestCase {
 
-    /// `allEngineIds` is the one list, so it has to be a list: five ids, no duplicates, and every
+    /// `allEngineIds` is the one list, so it has to be a list: six ids, no duplicates, and every
     /// one of them answered.
     func testEveryEngineIdIsListedOnceAndHasAMode() {
-        XCTAssertEqual(EngineCapabilities.allEngineIds.count, 5)
-        XCTAssertEqual(Set(EngineCapabilities.allEngineIds).count, 5,
+        XCTAssertEqual(EngineCapabilities.allEngineIds.count, 6)
+        XCTAssertEqual(Set(EngineCapabilities.allEngineIds).count, 6,
                        "a duplicate id is not a list")
 
         for id in EngineCapabilities.allEngineIds {
@@ -31,7 +31,7 @@ final class FieldContextCapabilityTests: CoreTestCase {
                 // it would be a module swap with different models, presets and locale coverage,
                 // with no instrument to detect a quality change. Revisit only if the app adopts
                 // `DictationTranscriber`, and change this row with it.
-                XCTAssertTrue(["apple", "sensevoice"].contains(id), id)
+                XCTAssertTrue(["apple", "sensevoice", "cohere"].contains(id), id)
             }
         }
     }
@@ -39,14 +39,15 @@ final class FieldContextCapabilityTests: CoreTestCase {
     /// The list is a source of truth only if it covers every engine kind, and the kinds are what
     /// the service actually dispatches on.
     ///
-    /// Both availability gates are forced open on purpose. On an Intel build `sensevoice` folds
-    /// onto `.whisper`, and without the macOS 26 speech stack `apple` does too, so the default
-    /// arguments would make this pin fail for a reason that is not a defect.
+    /// The availability gates are forced open on purpose. On an Intel build `sensevoice` and
+    /// `cohere` fold onto `.whisper`, and without the macOS 26 speech stack `apple` does too, so
+    /// the default arguments would make this pin fail for a reason that is not a defect.
     func testTheListCoversEveryEngineKind() {
         let kinds = EngineCapabilities.allEngineIds.map {
             TranscriptionService.engineKind(forSelectedEngine: $0,
                                             senseVoiceAvailable: true,
-                                            appleSpeechAvailable: true)
+                                            appleSpeechAvailable: true,
+                                            cohereAvailable: true)
         }
 
         XCTAssertEqual(kinds.count, TranscriptionService.EngineKind.allCases.count)
@@ -70,15 +71,16 @@ final class FieldContextCapabilityTests: CoreTestCase {
         }
     }
 
-    /// The four answers in full, because "capable" is not the only thing that matters: Whisper
-    /// takes prose, Parakeet takes terms, and the other three take nothing for two different
-    /// reasons — one cannot, one will not.
+    /// The answers in full, because "capable" is not the only thing that matters: Whisper takes
+    /// prose, Parakeet takes terms, and the other four take nothing for two different reasons —
+    /// three cannot, one will not.
     func testOnlyWhisperAndParakeetAreCapable() {
         XCTAssertTrue(EngineCapabilities.supportsFieldContext(engine: "whisper"))
         XCTAssertTrue(EngineCapabilities.supportsFieldContext(engine: "fluidaudio"))
         XCTAssertFalse(EngineCapabilities.supportsFieldContext(engine: "remote"))
         XCTAssertFalse(EngineCapabilities.supportsFieldContext(engine: "apple"))
         XCTAssertFalse(EngineCapabilities.supportsFieldContext(engine: "sensevoice"))
+        XCTAssertFalse(EngineCapabilities.supportsFieldContext(engine: "cohere"))
     }
 
     /// The derivation a shorthand gets wrong. `.remoteExcluded` is not `.none`, so `mode != .none`

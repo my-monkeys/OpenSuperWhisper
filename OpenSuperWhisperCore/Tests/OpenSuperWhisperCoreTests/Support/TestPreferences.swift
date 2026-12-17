@@ -14,6 +14,7 @@ final class TestPreferences: CorePreferences, @unchecked Sendable {
         var selectedEngine = "whisper"
         var selectedWhisperModelPath: String?
         var fluidAudioModelVersion = "v3"
+        var cohereModel = "2.0-nano"
         var unloadWhisperModelWhenIdle = false
 
         var customDictionaryEnabled = false
@@ -80,6 +81,10 @@ final class TestPreferences: CorePreferences, @unchecked Sendable {
     var fluidAudioModelVersion: String {
         get { self[\.fluidAudioModelVersion] }
         set { self[\.fluidAudioModelVersion] = newValue }
+    }
+    var cohereModel: String {
+        get { self[\.cohereModel] }
+        set { self[\.cohereModel] = newValue }
     }
     var unloadWhisperModelWhenIdle: Bool {
         get { self[\.unloadWhisperModelWhenIdle] }

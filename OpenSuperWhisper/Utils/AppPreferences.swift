@@ -290,6 +290,10 @@ final class AppPreferences {
     
     @UserDefault(key: "fluidAudioModelVersion", defaultValue: "v3")
     var fluidAudioModelVersion: String
+
+    /// The Cohere Transcribe checkpoint, FluidAudio's `CohereAsrConfig.Model` raw value.
+    @UserDefault(key: "cohereModel", defaultValue: "2.0-nano")
+    var cohereModel: String
     
     @UserDefault(key: "whisperLanguage", defaultValue: "en")
     var whisperLanguage: String

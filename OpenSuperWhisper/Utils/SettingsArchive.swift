@@ -62,7 +62,7 @@ enum SettingsArchive {
         "aiSpokenFormattingEnabled", "appAppearance",
         "appContextFormattingEnabled", "appContextProfilesData", "appInsertionRulesData",
         "appModelRules", "autoCopyToClipboard", "autoPasteTranscription", "beamSize",
-        "builtInModelFileName", "clipboardRestoreDelayMs", "contextAwareModelMode",
+        "builtInModelFileName", "clipboardRestoreDelayMs", "cohereModel", "contextAwareModelMode",
         "customDictionaryData", "customDictionaryEnabled",
         "dictionaryRefusedWords", "escCancelWithoutConfirmation", "fillerWordsPattern",
         "fluidAudioModelVersion", "glassBubbleSize", "holdRecordingTriggers", "holdToRecord",

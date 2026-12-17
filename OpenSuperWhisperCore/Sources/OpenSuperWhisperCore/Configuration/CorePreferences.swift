@@ -10,6 +10,7 @@ public protocol CorePreferences: AnyObject, Sendable {
     var selectedWhisperModelPath: String? { get set }
     var selectedModelPath: String? { get }
     var fluidAudioModelVersion: String { get set }
+    var cohereModel: String { get set }
     var unloadWhisperModelWhenIdle: Bool { get }
 
     // Custom dictionary
