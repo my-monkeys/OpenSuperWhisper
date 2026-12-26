@@ -1,6 +1,6 @@
 # Scripts/smoke-release.sh report
 arch: x86_64
-toolchain: Xcode 27B52, SDK macosx27.2
+toolchain: Xcode 27C47, SDK macosx27.3
 run jfk/app: exit 0
 run jfk/app: text And so my fellow Americans ask not what your country can do for you, ask what you can do for your country.
 run jfk/app: vad model <app>/Contents/Resources/ggml-silero-v5.1.2.bin
