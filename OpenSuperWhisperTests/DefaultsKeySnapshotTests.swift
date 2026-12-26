@@ -68,6 +68,7 @@ final class DefaultsKeySnapshotTests: XCTestCase {
         "hasCompletedOnboarding",
         "hideMenuBarIcon",
         "holdRecordingTriggers",
+        "holdStartDelayMs",
         "holdToRecord",
         "iCloudSettingsBackupEnabled",
         "indicatorCustomAnchor",
@@ -255,6 +256,7 @@ final class DefaultsKeySnapshotTests: XCTestCase {
         assertWrites("submitModifierChord") { prefs.submitModifierChord = "1" }
         assertWrites("escCancelWithoutConfirmation") { prefs.escCancelWithoutConfirmation = true }
         assertWrites("unloadWhisperModelWhenIdle") { prefs.unloadWhisperModelWhenIdle = true }
+        assertWrites("holdStartDelayMs") { prefs.holdStartDelayMs = 400 }
         assertWrites("holdToRecord") { prefs.holdToRecord = false }
         assertWrites("latchRecordingWithSpace") { prefs.latchRecordingWithSpace = true }
         assertWrites("addSpaceAfterSentence") { prefs.addSpaceAfterSentence = false }
@@ -435,6 +437,7 @@ final class DefaultsKeySnapshotTests: XCTestCase {
         XCTAssertEqual(prefs.submitModifierChord, "")
         XCTAssertEqual(prefs.escCancelWithoutConfirmation, false)
         XCTAssertEqual(prefs.unloadWhisperModelWhenIdle, false)
+        XCTAssertEqual(prefs.holdStartDelayMs, 0)
         XCTAssertEqual(prefs.holdToRecord, true)
         XCTAssertEqual(prefs.latchRecordingWithSpace, false)
         XCTAssertEqual(prefs.addSpaceAfterSentence, true)
