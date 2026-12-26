@@ -5,6 +5,19 @@
     <description>Updates for OpenSuperWhisper</description>
     <language>en</language>
     <item>
+      <title>0.15.7</title>
+      <link>https://github.com/my-monkeys/OpenSuperWhisper/releases/tag/v0.15.7</link>
+      <sparkle:version>78</sparkle:version>
+      <sparkle:shortVersionString>0.15.7</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <pubDate>Sat, 26 Dec 2026 17:09:29 +0000</pubDate>
+      <enclosure
+        url="https://github.com/my-monkeys/OpenSuperWhisper/releases/download/v0.15.7/OpenSuperWhisper-arm64-0.15.7.dmg"
+        sparkle:edSignature="VLQ84zKH+PWsYg6YDywOyTR2Y4ncyIZBTDJA/F3aA3ZTDvbGtUYBn1wwHVZ5/FI8S1OgXZzuJO3l4Owzbt3bCw=="
+        length="41000089"
+        type="application/octet-stream" />
+    </item>
+    <item>
       <title>0.15.6</title>
       <link>https://github.com/my-monkeys/OpenSuperWhisper/releases/tag/v0.15.6</link>
       <sparkle:version>77</sparkle:version>
