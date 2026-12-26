@@ -210,7 +210,8 @@ final class StreamingTranscriptionController: ObservableObject {
             }
             guard !vocabularyTerms.isEmpty else { return }
             try await manager.configureVocabularyBoosting(
-                vocabulary: CustomVocabularyContext(terms: vocabularyTerms), ctcModels: models)
+                vocabulary: CustomVocabularyContext(terms: vocabularyTerms), ctcModels: models,
+                config: RecognitionBoost.rescorerConfig)
         } catch {
             print("Streaming custom vocabulary unavailable: \(error)")
         }
