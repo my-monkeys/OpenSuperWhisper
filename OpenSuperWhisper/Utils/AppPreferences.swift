@@ -336,13 +336,9 @@ final class AppPreferences {
         let defaults = DefaultsStore.current
         let oldKey = "customDictionaryBoostEnabled"
         if !defaults.bool(forKey: oldKey) {
-            var entries = customDictionaryEntries
-            var changed = false
-            for index in entries.indices where entries[index].kind != .word && entries[index].boostsRecognition {
-                entries[index].boostsRecognition = false
-                changed = true
-            }
-            if changed { customDictionaryEntries = entries }
+            let entries = customDictionaryEntries
+            let migrated = entries.withBoostOnNewWordsOnly()
+            if migrated != entries { customDictionaryEntries = migrated }
         }
         defaults.removeObject(forKey: oldKey)
         didMigrateDictionaryBoostSwitch = true

@@ -105,4 +105,38 @@ final class SettingsArchiveTests: XCTestCase {
             guard case SettingsArchive.ReadError.newerVersion(99) = error else { return XCTFail("\(error)") }
         }
     }
+
+    // MARK: - Dictionary entries from before each one had the last word on recognition
+
+    private func boosts(readingFileFrom app: String, oldSwitch: Bool? = nil) throws -> [Bool] {
+        let entries = [CustomDictionaryEntry(original: "Rsets", replacement: "Rsets"),
+                       CustomDictionaryEntry(original: "Glens", replacement: "Glance")]
+        source.set(try JSONEncoder().encode(entries), forKey: "customDictionaryData")
+        let exported = try SettingsArchive.export(from: source, appVersion: app)
+        var file = try XCTUnwrap(JSONSerialization.jsonObject(with: exported) as? [String: Any])
+        if let oldSwitch {
+            var settings = try XCTUnwrap(file["settings"] as? [String: Any])
+            settings["customDictionaryBoostEnabled"] = oldSwitch
+            file["settings"] = settings
+        }
+        let values = try SettingsArchive.read(try JSONSerialization.data(withJSONObject: file))
+        let data = try XCTUnwrap(values["customDictionaryData"] as? Data)
+        return try JSONDecoder().decode([CustomDictionaryEntry].self, from: data).map(\.boostsRecognition)
+    }
+
+    /// Up to 0.15.5 an entry's switch was on by default and did nothing without the global one, so
+    /// a file from then must not bring every correction in steering recognition.
+    func testAnOlderFileWithTheGlobalSwitchOffKeepsCorrectionsOutOfRecognition() throws {
+        XCTAssertEqual(try boosts(readingFileFrom: "0.15.5"), [true, false])
+        XCTAssertEqual(try boosts(readingFileFrom: "0.9.9", oldSwitch: false), [true, false])
+    }
+
+    func testAnOlderFileWithTheGlobalSwitchOnKeepsEveryEntryAsItWas() throws {
+        XCTAssertEqual(try boosts(readingFileFrom: "0.15.5", oldSwitch: true), [true, true])
+    }
+
+    func testAFileFromTheVersionWithPerEntrySwitchesIsLeftAlone() throws {
+        XCTAssertEqual(try boosts(readingFileFrom: "0.15.6"), [true, true])
+        XCTAssertEqual(try boosts(readingFileFrom: "0.16.0"), [true, true])
+    }
 }

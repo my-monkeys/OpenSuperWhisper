@@ -122,7 +122,21 @@ enum SettingsArchive {
         for (key, value) in settings where portable.contains(key) {
             if let stored = storedValue(value) { values[key] = stored }
         }
+        if boostedBehindOneSwitch(file: file, settings: settings),
+           let data = values["customDictionaryData"] as? Data,
+           let entries = try? JSONDecoder().decode([CustomDictionaryEntry].self, from: data) {
+            values["customDictionaryData"] = try? JSONEncoder().encode(entries.withBoostOnNewWordsOnly())
+        }
         return values
+    }
+
+    /// Whether the file comes from a version where one global switch, off in this file, kept every
+    /// dictionary entry from steering recognition. That switch is not imported, so without this
+    /// the entries' own switches, on by default back then, would all take effect at once.
+    private static func boostedBehindOneSwitch(file: [String: Any], settings: [String: Any]) -> Bool {
+        guard let app = file["app"] as? String,
+              app.compare("0.15.6", options: .numeric) == .orderedAscending else { return false }
+        return settings["customDictionaryBoostEnabled"] as? Bool != true
     }
 
     /// Who wrote a settings file and when, for the places that show it before importing.

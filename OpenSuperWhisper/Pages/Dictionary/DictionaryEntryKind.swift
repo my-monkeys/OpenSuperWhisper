@@ -72,6 +72,20 @@ extension CustomDictionaryEntry {
     }
 }
 
+extension [CustomDictionaryEntry] {
+    /// The entries as someone who never turned on the old "Help recognition of these words" switch
+    /// had them: up to 0.15.5 an entry's own switch, on by default, did nothing without it. New
+    /// words keep theirs, the rest stop steering recognition.
+    func withBoostOnNewWordsOnly() -> [CustomDictionaryEntry] {
+        map { entry in
+            guard entry.kind != .word else { return entry }
+            var entry = entry
+            entry.boostsRecognition = false
+            return entry
+        }
+    }
+}
+
 /// The filter chips above the list. Suggested shows the words offered from corrections (#169),
 /// which are not entries yet.
 enum DictionaryFilter: Hashable {

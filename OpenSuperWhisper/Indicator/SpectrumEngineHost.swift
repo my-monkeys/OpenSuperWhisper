@@ -237,11 +237,13 @@ final class SpectrumEngineHost: @unchecked Sendable {
     }
 
     private func stopTap(of engine: AVAudioEngine) {
+        // Stopped first: removing the tap changes the graph, which is not done under an I/O thread
+        // that may still be rendering it (#373).
+        engine.stop()
         if tapInstalled {
             engine.inputNode.removeTap(onBus: 0)
             tapInstalled = false
         }
-        engine.stop()
     }
 
     /// A kept engine that starts but never delivers is replaced within the take. A unit gone deaf
