@@ -16,7 +16,7 @@ struct ModelsRubric: View {
 
     static let searchEntries: [SettingsSearchEntry] = [
         .init(title: "Engine", rubric: .models,
-              keywords: "parakeet whisper sensevoice apple speech server remote moteur serveur"),
+              keywords: "parakeet whisper sensevoice cohere apple speech server remote moteur serveur"),
         .init(title: "Service", rubric: .models,
               keywords: "preset groq server remote serveur préréglage"),
         .init(title: "Server URL", rubric: .models,
@@ -79,6 +79,7 @@ struct ModelsRubric: View {
         ]
         #if arch(arm64)
         list.append(Engine(tag: "sensevoice", name: "SenseVoice", blurb: "zh · yue · ja · ko"))
+        list.append(Engine(tag: "cohere", name: "Cohere", blurb: "Transcribe 2 · 14 languages"))
         #endif
         if AppleSpeechSupport.isSupported {
             list.append(Engine(tag: "apple", name: "Apple", blurb: "Built into macOS"))
@@ -179,6 +180,12 @@ struct ModelsRubric: View {
             #else
             EmptyView()
             #endif
+        case "cohere":
+            #if arch(arm64)
+            CohereModelSection(viewModel: viewModel)
+            #else
+            EmptyView()
+            #endif
         case "apple":
             appleSection
         case "remote":
@@ -203,7 +210,7 @@ struct ModelsRubric: View {
     private var modelsFolder: URL? {
         switch browseEngine {
         case "whisper": return WhisperModelManager.shared.modelsDirectory
-        case "fluidaudio": return AsrModels.defaultCacheDirectory(for: .v3).deletingLastPathComponent()
+        case "fluidaudio", "cohere": return AsrModels.defaultCacheDirectory(for: .v3).deletingLastPathComponent()
         default: return nil
         }
     }

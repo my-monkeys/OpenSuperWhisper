@@ -151,7 +151,7 @@ public class TranscriptionService: ObservableObject {
     /// `CaseIterable` so `EngineCapabilities.allEngineIds` can be pinned against every kind:
     /// a new kind whose id never reaches the list is otherwise invisible to the capability test.
     enum EngineKind: Equatable, CaseIterable {
-        case whisper, fluidAudio, senseVoice, remote, appleSpeech
+        case whisper, fluidAudio, senseVoice, remote, appleSpeech, cohere
     }
 
     /// Which engine a stored `selectedEngine` id gets. Every id the app does not know lands on
@@ -159,16 +159,20 @@ public class TranscriptionService: ObservableObject {
     /// AppPreferences rewrites to "remote" when it is first built, so it only gets here when it
     /// was written after that.
     ///
-    /// The two gates are parameters so the fallbacks can be tested on any machine; the defaults
+    /// The gates are parameters so the fallbacks can be tested on any machine; the defaults
     /// are the checks the app makes.
     nonisolated static func engineKind(
         forSelectedEngine id: String,
         senseVoiceAvailable: Bool = isSenseVoiceCompiled,
-        appleSpeechAvailable: Bool = isAppleSpeechAvailable
+        appleSpeechAvailable: Bool = isAppleSpeechAvailable,
+        cohereAvailable: Bool = isCohereAvailable
     ) -> EngineKind {
         switch id {
         case "fluidaudio":
             return .fluidAudio
+        case "cohere":
+            // Offered on Apple Silicon only; a pref synced onto an Intel Mac lands on Whisper.
+            return cohereAvailable ? .cohere : .whisper
         case "sensevoice":
             // SenseVoice (sherpa-onnx/onnxruntime) ships arm64-only; fall back on Intel.
             return senseVoiceAvailable ? .senseVoice : .whisper
@@ -198,6 +202,8 @@ public class TranscriptionService: ObservableObject {
 #endif
         case .remote:
             return RemoteEngine()
+        case .cohere:
+            return CohereEngine()
         case .appleSpeech:
 #if canImport(FoundationModels)
             if #available(macOS 26.0, iOS 26.0, *) {
@@ -217,6 +223,16 @@ public class TranscriptionService: ObservableObject {
 
     nonisolated static var isSenseVoiceCompiled: Bool {
 #if os(macOS) && arch(arm64)
+        return true
+#else
+        return false
+#endif
+    }
+
+    /// Cohere runs on the Neural Engine, so it is offered where there is one. The code itself
+    /// builds everywhere.
+    nonisolated static var isCohereAvailable: Bool {
+#if arch(arm64)
         return true
 #else
         return false
@@ -263,12 +279,14 @@ public class TranscriptionService: ObservableObject {
         let previousEngine = prefs.selectedEngine
         let previousWhisper = prefs.selectedWhisperModelPath
         let previousFluid = prefs.fluidAudioModelVersion
+        let previousCohere = prefs.cohereModel
         let previousRemote = prefs.remoteServerModel
 
         prefs.selectedEngine = option.engine
         switch option.engine {
         case "whisper": prefs.selectedWhisperModelPath = option.identifier
         case "fluidaudio": prefs.fluidAudioModelVersion = option.identifier
+        case "cohere": prefs.cohereModel = option.identifier
         case "remote": prefs.remoteServerModel = option.identifier
         default: break
         }
@@ -278,6 +296,7 @@ public class TranscriptionService: ObservableObject {
             prefs.selectedEngine = previousEngine
             prefs.selectedWhisperModelPath = previousWhisper
             prefs.fluidAudioModelVersion = previousFluid
+            prefs.cohereModel = previousCohere
             prefs.remoteServerModel = previousRemote
             self.reloadEngine()
         }

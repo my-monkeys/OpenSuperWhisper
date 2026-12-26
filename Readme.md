@@ -9,7 +9,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-969696?style=for-the-badge)](LICENSE)
 
 Hold a shortcut, speak, let go: your words land where you were typing.
-Five transcription engines, four of them fully on-device. No subscription, no account, no telemetry.
+Six transcription engines, five of them fully on-device. No subscription, no account, no telemetry.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/home-dark.png">
@@ -39,7 +39,7 @@ You can also download the latest **notarized** `.dmg` from
 [build from source](#building-from-source).
 
 **Requires** macOS 14 (Sonoma) or later, on Apple Silicon or Intel. Homebrew picks the right build.
-The Intel build has Whisper, Parakeet and the remote engine; SenseVoice needs Apple Silicon, and
+The Intel build has Whisper, Parakeet and the remote engine; SenseVoice and Cohere need Apple Silicon, and
 Apple Speech and Apple Intelligence need macOS 26.
 
 The first launch walks you through four short steps: your shortcut, a model, the two macOS
@@ -68,13 +68,14 @@ permissions (microphone, and Accessibility to type into other apps), and a first
   Translation to English with Whisper. The interface is in English, French, German, Spanish,
   Italian, Portuguese (BR), Vietnamese and Simplified Chinese, light or dark.
 
-## Five engines
+## Six engines
 
 | Engine | Runs | Best for |
 |---|---|---|
 | **Parakeet** ([FluidAudio](https://github.com/AntinomyCollective/FluidAudio)) | On-device | Speed and live text, 25 European languages |
 | **Whisper** ([whisper.cpp](https://github.com/ggerganov/whisper.cpp)) | On-device | Accuracy, about 99 languages, translation to English |
 | **SenseVoice** ([sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx)) | On-device | Chinese, Cantonese, English, Japanese, Korean |
+| **Cohere Transcribe 2** ([FluidAudio](https://github.com/AntinomyCollective/FluidAudio)) | On-device, Apple Silicon | 14 languages with language detection, Nano or the larger full model |
 | **Apple Speech** | On-device, built into macOS 26 | Nothing to download, models managed by macOS |
 | **Remote** | Your server | Any OpenAI-compatible endpoint: Groq preset, LiteLLM, [speaches](https://github.com/speaches-ai/speaches), a box on your LAN |
 

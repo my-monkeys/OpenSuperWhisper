@@ -201,9 +201,9 @@ would duplicate every singleton and silently disable VAD in tests. Gated by a te
 UserDefaults keys and store (`DefaultsStore.current`), Keychain service, accounts and query
 attributes, GRDB migration identifiers (copied literally), Application Support directory
 names and the exact path formula, engine identifiers (`whisper`, `fluidaudio`, `sensevoice`,
-`remote`, `apple`), Parakeet version values (`v2`, `v3`, `ultra`), the
-`TranscriptionResult.noSpeech` string, notification raw names, the os_log subsystem. Each is
-pinned by a slice-0 test before anything moves.
+`remote`, `apple`, `cohere`), Parakeet version values (`v2`, `v3`, `ultra`), Cohere checkpoint
+values (`2.0-nano`, `2.0`), the `TranscriptionResult.noSpeech` string, notification raw names,
+the os_log subsystem. Each is pinned by a slice-0 test before anything moves.
 
 ## Slices
 
