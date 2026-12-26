@@ -198,12 +198,6 @@ class FluidAudioEngine: TranscriptionEngine, TermContextEngine {
     /// rewrite a common word: the measured "prey" → "Priya" flip is 0.600 (#307).
     static let fieldTermMinSimilarity: Float = 0.75
 
-    /// The rescorer's settings for dictation. The short-term taper scales the added boost down by
-    /// token count — a reduction, not a guard: a scaled boost can still flip the comparison, and
-    /// it knows nothing about vocabulary-ness. The sourced figure is the spotter rescue: off, it
-    /// took false positives from ~94 to ~19 on a 90-clip set (`ContextBiasingConstants.swift`).
-    static let rescorerConfig = VocabularyRescorer.Config(shortTermCbwTaperPivot: 5, spotterRescueEnabled: false)
-
     /// A term as the boosting session receives it, with the similarity floor it carries.
     struct BoostVocabularyTerm {
         let text: String
@@ -304,7 +298,7 @@ class FluidAudioEngine: TranscriptionEngine, TermContextEngine {
         let vocabulary = CustomVocabularyContext(terms: try await vocabulary(for: plan, models: models))
         let session = try await VocabularyBoostingSession(vocabulary: vocabulary,
                                                           ctcModels: models,
-                                                          config: Self.rescorerConfig)
+                                                          config: RecognitionBoost.rescorerConfig)
         boostSessions.store(session, for: plan)
         return session
     }

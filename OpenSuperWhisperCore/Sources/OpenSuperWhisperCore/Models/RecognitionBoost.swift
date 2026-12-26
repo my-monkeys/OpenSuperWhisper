@@ -1,3 +1,4 @@
+import FluidAudio
 import Foundation
 
 /// The words recognition is biased toward: the Whisper prompt and Parakeet's vocabulary boost.
@@ -12,6 +13,15 @@ import Foundation
 /// the preferences, because only a dictation expands them: a dropped file or a CLI run would
 /// otherwise be pushed toward phrases nothing then replaces.
 public enum RecognitionBoost {
+
+    /// Parakeet's rescorer settings, for the file pass and the live preview alike. The short-term
+    /// taper scales the added boost down by token count — a reduction, not a guard: a scaled boost
+    /// can still flip the comparison, and it knows nothing about vocabulary-ness. The sourced
+    /// figure is the spotter rescue: off, it took false positives from ~94 to ~19 on a 90-clip set
+    /// (`ContextBiasingConstants.swift`). FluidAudio's default leaves it on, which on the preview's
+    /// 1.5 s windows wrote dictionary words over most of the sentence.
+    public static let rescorerConfig = VocabularyRescorer.Config(shortTermCbwTaperPivot: 5,
+                                                                 spotterRescueEnabled: false)
 
     /// The merged terms and which of them entered from the field.
     ///
