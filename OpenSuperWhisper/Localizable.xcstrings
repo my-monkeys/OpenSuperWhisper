@@ -40803,48 +40803,48 @@
         }
       }
     },
-    "Turn on Live text (Parakeet) to use it.": {
+    "Turn on Live text (Parakeet / TinyASR) to use it.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schalte „Live-Text“ (Parakeet) ein, um es zu nutzen."
+            "value": "Schalte „Live-Text“ (Parakeet / TinyASR) ein, um es zu nutzen."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Activa Texto en directo (Parakeet) para usarlo."
+            "value": "Activa Texto en directo (Parakeet / TinyASR) para usarlo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Activez Texte en direct (Parakeet) pour l'utiliser."
+            "value": "Activez Texte en direct (Parakeet / TinyASR) pour l'utiliser."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Attiva Testo dal vivo (Parakeet) per usarlo."
+            "value": "Attiva Testo dal vivo (Parakeet / TinyASR) per usarlo."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ative Texto ao vivo (Parakeet) para usar isto."
+            "value": "Ative Texto ao vivo (Parakeet / TinyASR) para usar isto."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bật Văn bản trực tiếp (Parakeet) để sử dụng."
+            "value": "Bật Văn bản trực tiếp (Parakeet / TinyASR) để sử dụng."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "开启 Live text（Parakeet）后方可使用。"
+            "value": "开启 Live text（Parakeet / TinyASR）后方可使用。"
           }
         }
       }

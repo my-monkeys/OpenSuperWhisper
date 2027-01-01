@@ -63,19 +63,26 @@ selects one entry per language code.
 
 - `EngineKind.tinyASR` (`"tinyasr"`), `EngineCapabilities` (`.terms` field context, languages
   `en`/`tr`), `ModelCatalog`, the menu-bar model picker, regeneration picker and remote fallback.
-- `TinyASREngine`: Standard file dictation only. Reuses `AudioPCMConverter` (16 kHz mono,
+- `TinyASREngine`: the file pass, which produces the inserted text. Reuses `AudioPCMConverter` (16 kHz mono,
   multichannel mix, `QuietClipGain`), feeds 0.5 s chunks to `tinyasr_file_push`, passes field
   terms as `tinyasr_file_set_context(hotwords)`, renders the returned words, and finishes
   through `TranscriptionPostProcessing.finish` (autocorrect + custom dictionary + no-speech).
+- `TinyASRLiveStream`: live text in the recording bubble, Home and the assistant panel's reply bar.
+  Microphone buffers go to a `tinyasr_session_*` on the model the engine has loaded (shared through
+  a weak cache in `TinyASRRuntime`). Channels are mixed as in the file pass. Words that are new or
+  rewritten since the previous update are reported apart from the settled ones, for the accent
+  colour. It is a preview only and never becomes the inserted text, except for the existing
+  fallback when the file pass of a very short clip comes back empty.
 - Settings → Models → tinyASR: a card and a Languages group with English and Turkish rows that
   download, verify, unpack and activate the engine and language.
 - Tests: catalog/resolve/gzip/manager unit tests always run; the real download + English and
   Turkish transcription test is gated by `OSW_TINYASR_DOWNLOAD=1` because it fetches ~66 MB:
-  `TEST_RUNNER_OSW_TINYASR_DOWNLOAD=1 ./Scripts/test-core.sh macos`.
+  `TEST_RUNNER_OSW_TINYASR_DOWNLOAD=1 ./Scripts/test-core.sh macos`. The live stream on the real
+  Turkish model is gated by `TEST_RUNNER_OSW_TINYASR_MODELS=<folder with the unpacked files>`.
 
 ## Deferred
 
-- Live Typing / streaming preview (`tinyasr_session_*` events) and agent-panel live text.
+- Live Typing (inserting words into the target app while speaking).
 - TinyLID automatic language detection (asset is downloaded; UI keeps explicit `en`/`tr`).
 - Threaded inference (default-std build with a std-collision-free link, or host parallel-for).
 - Onboarding language-pack step and release packaging of the license files.

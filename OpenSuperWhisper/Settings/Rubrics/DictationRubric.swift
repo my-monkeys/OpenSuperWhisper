@@ -363,7 +363,7 @@ struct DictationRubric: View {
             SettingRow("Stop phrase",
                        hint: stopPhraseAvailable
                        ? "Saying it as your last words ends the dictation, and it is left out of the text. Empty = off."
-                       : "Turn on Live text (Parakeet) to use it.",
+                       : "Turn on Live text (Parakeet / TinyASR) to use it.",
                        advanced: true) {
                 STextField("over and out", text: $viewModel.stopPhrase, width: 180)
                     .disabled(!stopPhraseAvailable)
