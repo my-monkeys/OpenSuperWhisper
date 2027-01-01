@@ -183,18 +183,22 @@ struct TinyASRLiveTranscript: Equatable {
 
 /// Microphone buffers of any format to 16 kHz mono Float32. Stateful across calls (the converter
 /// keeps its filter history), so a stream converted buffer by buffer has no seams.
+///
+/// The converter only resamples; the channels are mixed by `AudioPCMConverter`, as in the file pass.
+/// A MacBook's microphone may reach the tap as three unlabeled channels, and AVAudioConverter's own
+/// downmix of those is silence.
 final class TinyASRResampler {
-    private static let output = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 16_000,
-                                              channels: 1, interleaved: false)!
     private var converter: AVAudioConverter?
 
     /// Nil when the buffer's format cannot be converted.
     func convert(_ buffer: AVAudioPCMBuffer) -> [Float]? {
         if converter?.inputFormat != buffer.format {
-            converter = AVAudioConverter(from: buffer.format, to: Self.output)
+            converter = AudioPCMConverter.makeTargetFormat(channelCount: buffer.format.channelCount)
+                .flatMap { AVAudioConverter(from: buffer.format, to: $0) }
         }
         let capacity = AVAudioFrameCount(Double(buffer.frameLength) * 16_000 / buffer.format.sampleRate) + 1024
-        guard let converter, let out = AVAudioPCMBuffer(pcmFormat: Self.output, frameCapacity: capacity) else {
+        guard let converter,
+              let out = AVAudioPCMBuffer(pcmFormat: converter.outputFormat, frameCapacity: capacity) else {
             return nil
         }
         var fed = false
@@ -204,7 +208,9 @@ final class TinyASRResampler {
             defer { fed = true }
             return fed ? nil : buffer
         }
-        guard error == nil, let channel = out.floatChannelData else { return nil }
-        return Array(UnsafeBufferPointer(start: channel[0], count: Int(out.frameLength)))
+        guard error == nil else { return nil }
+        var samples: [Float] = []
+        AudioPCMConverter.appendMixedSamples(from: out, to: &samples)
+        return samples
     }
 }

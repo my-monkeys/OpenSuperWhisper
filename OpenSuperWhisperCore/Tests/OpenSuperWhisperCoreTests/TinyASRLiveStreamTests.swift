@@ -67,6 +67,27 @@ final class TinyASRLiveStreamTests: XCTestCase {
         XCTAssertEqual(Double(count), 160_000, accuracy: 1_600)
     }
 
+    /// A MacBook's built-in microphone can hand the tap its three capsules as three unlabeled
+    /// channels. AVAudioConverter's own downmix of those is silence, so the caption stayed empty.
+    func testUnlabeledMicrophoneChannelsKeepTheirLevel() throws {
+        for active in [[0], [1], [0, 1, 2]] {
+            let layout = try XCTUnwrap(AVAudioChannelLayout(layoutTag: kAudioChannelLayoutTag_DiscreteInOrder | 3))
+            let format = AVAudioFormat(standardFormatWithSampleRate: 48_000, channelLayout: layout)
+            let buffer = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 48_000))
+            buffer.frameLength = 48_000
+            let channels = try XCTUnwrap(buffer.floatChannelData)
+            for channel in 0..<3 {
+                for frame in 0..<48_000 {
+                    channels[channel][frame] = active.contains(channel)
+                        ? Float(0.2 * sin(Double(frame) / 48_000 * 440 * 2 * .pi)) : 0
+                }
+            }
+            let samples = try XCTUnwrap(TinyASRResampler().convert(buffer))
+            let rms = (samples.reduce(0) { $0 + $1 * $1 } / Float(max(1, samples.count))).squareRoot()
+            XCTAssertEqual(rms, Float(0.2 / 2.0.squareRoot()), accuracy: 0.01, "channels \(active)")
+        }
+    }
+
     /// The Turkish fixture, fed like the microphone tap, through the linked library. Offline:
     ///   TEST_RUNNER_OSW_TINYASR_MODELS=<folder with tr-az.tzf, silero_vad.onnx, tinypar.tpar> \
     ///     ./Scripts/test-core.sh macos -only-testing:OpenSuperWhisperCoreTests/TinyASRLiveStreamTests
