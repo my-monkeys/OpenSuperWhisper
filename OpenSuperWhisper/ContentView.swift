@@ -283,6 +283,43 @@ class ContentViewModel: ObservableObject {
         Task.detached { [recorder] in
             recorder.startRecording()
         }
+        startLiveText()
+    }
+
+    /// Bumped by every start and stop of the live text, so a start that finishes after its take
+    /// ended tears its stream down.
+    private var liveTextTake = 0
+
+    /// Live text for a take recorded from this window, as the shortcut's takes get on the
+    /// bubble: the stream runs beside the recorder and Home shows it above the record button.
+    /// Preview only: the text itself still comes from the file pass on stop. Same conditions as
+    /// the bubble (live text on, an engine that streams, no transcription already running).
+    private func startLiveText() {
+        guard IndicatorViewModel.shouldUseLiveStreaming,
+              !DictationPipeline.shared.isTranscribing,
+              !TranscriptionService.shared.isTranscribing else { return }
+        liveTextTake &+= 1
+        let take = liveTextTake
+        let terms = RecognitionBoost.terms(dictionary: AppPreferences.shared.dictionaryBoostTerms,
+                                           snippets: AppPreferences.shared.dictationSnippetTriggers)
+        Task { @MainActor in
+            do {
+                try await StreamingTranscriptionController.shared.start(boostTerms: terms)
+                // Stopped or cancelled while the stream was still starting. Not read from
+                // `state`: it passes through .idle while the recorder comes up, and the stream
+                // was torn down at once on every take after the first.
+                if take != self.liveTextTake {
+                    await StreamingTranscriptionController.shared.cancel()
+                }
+            } catch {
+                Diag.mark("home live text start failed: \(error)")
+            }
+        }
+    }
+
+    private func stopLiveText() {
+        liveTextTake &+= 1
+        Task { await StreamingTranscriptionController.shared.cancel() }
     }
 
     /// Discard the in-progress main-window recording (Esc): throw the audio away instead
@@ -291,6 +328,7 @@ class ContentViewModel: ObservableObject {
         guard state == .recording || state == .connecting else { return }
         removeEscapeMonitor()
         recorder.cancelRecording()
+        stopLiveText()
         stopBlinking()
         stopDurationTimer()
         recordingDuration = 0
@@ -324,6 +362,7 @@ class ContentViewModel: ObservableObject {
         stopDurationTimer()
 
         IndicatorWindowManager.shared.hide()
+        stopLiveText()
 
         if let tempURL = recorder.stopRecording().url {
             Task { [weak self] in

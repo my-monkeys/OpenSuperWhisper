@@ -198,7 +198,7 @@ class IndicatorViewModel: ObservableObject {
         recordingStartedAt = Date()
         startListeningForSound()
 
-        // Live transcription (Parakeet only): stream in parallel with the WAV recorder so the
+        // Live transcription (Parakeet, TinyASR): stream in parallel with the WAV recorder so the
         // indicator can show the text as the user speaks. Falls back to the file pass on stop.
         // Skipped while ANY transcription is in flight — a dictation still waiting for or in its
         // file pass, OR the file-drop `TranscriptionQueue` (`isTranscriptionBusy`) — since the live
@@ -294,7 +294,8 @@ class IndicatorViewModel: ObservableObject {
     }
 
     static var shouldUseLiveStreaming: Bool {
-        AppPreferences.shared.liveTranscriptionEnabled && AppPreferences.shared.selectedEngine == "fluidaudio"
+        AppPreferences.shared.liveTranscriptionEnabled
+            && EngineCapabilities.supportsLiveText(engine: AppPreferences.shared.selectedEngine)
     }
 
     /// Real duration of a saved audio file, in seconds (0 if it can't be read).
@@ -1331,6 +1332,12 @@ struct IndicatorWindow: View {
 
     /// Everything made of words. It keeps the width the bubble already had and takes the height
     /// it needs, which is the one direction there is room to grow in.
+    /// The live caption in the notch, pinned to its newest lines. A `lineLimit` cut the end
+    /// off ("…") and the words being spoken were never on screen past three lines.
+    private var notchCaption: some View {
+        LiveCaptionText(confirmed: streaming.confirmedText, volatile: streaming.volatileText)
+    }
+
     @ViewBuilder private var notchApron: some View {
         switch viewModel.state {
         case .recording:
@@ -1343,12 +1350,7 @@ struct IndicatorWindow: View {
                     CancelConfirmationBar()
                 }
             } else {
-                (Text(streaming.confirmedText).foregroundColor(.primary)
-                    + Text(streaming.confirmedText.isEmpty ? "" : " ")
-                    + Text(streaming.volatileText).foregroundColor(.secondary))
-                    .scaledFont(size: 13)
-                    .lineLimit(3)
-                    .fixedSize(horizontal: false, vertical: true)
+                notchCaption
             }
         // The symbol sits on the same line as the words it belongs to, not up in the band. Up
         // there it read as an orphan on a line of its own, with the message stranded below it.

@@ -16,8 +16,6 @@ final class TinyASREngine: TranscriptionEngine, TermContextEngine {
     private let stateLock = NSLock()
     private var _isCancelled = false
     private var loadedModel: TinyASRModel?
-    private var loadedPack: String?
-    private var loadedLanguage: String?
 
     init(modelManager: TinyASRModelManager = .shared) {
         self.modelManager = modelManager
@@ -121,34 +119,9 @@ final class TinyASREngine: TranscriptionEngine, TermContextEngine {
     /// Loads the pack for `selected`, or the first complete pack if its own is not downloaded,
     /// and returns the model with the code to hand tinyASR.
     private func loadModel(for selected: String) throws -> (TinyASRModel, String) {
-        let preferred = Self.language(for: selected)
-        let available = modelManager.downloadedLanguages()
-        guard !available.isEmpty else {
-            throw TranscriptionError.contextInitializationFailed
-        }
-        let language = available.contains(preferred) ? preferred : available[0]
-        guard let entry = TinyASRModels.languageEntry(for: language),
-              entry.version <= TinyASRRuntime.nativeVersion,
-              modelManager.isDownloaded(language: language) else {
-            throw TranscriptionError.contextInitializationFailed
-        }
-
-        stateLock.lock()
-        if let loadedModel, loadedPack == entry.id, loadedLanguage == language {
-            stateLock.unlock()
-            return (loadedModel, language)
-        }
-        stateLock.unlock()
-
-        let model = try TinyASRRuntime.makeModel(
-            packURL: modelManager.fileURL(entry),
-            vadURL: modelManager.vadURL,
-            paragraphURL: modelManager.paragraphURL)
-
+        let (model, language) = try TinyASRRuntime.model(for: selected, manager: modelManager)
         stateLock.lock()
         loadedModel = model
-        loadedPack = entry.id
-        loadedLanguage = language
         stateLock.unlock()
         return (model, language)
     }

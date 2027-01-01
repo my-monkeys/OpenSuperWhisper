@@ -92,6 +92,14 @@ public enum EngineCapabilities {
         "tinyasr": .terms,
     ]
 
+    /// Engines that can show words while the user speaks. The single gate for the live caption and
+    /// its Settings switch, so the two cannot disagree.
+    public static let liveTextEngines: Set<String> = ["fluidaudio", "tinyasr"]
+
+    public static func supportsLiveText(engine: String) -> Bool {
+        liveTextEngines.contains(engine)
+    }
+
     /// Every engine id this build knows, sorted so the order does not depend on hashing.
     public static let allEngineIds: [String] = fieldContextModes.keys.sorted()
 

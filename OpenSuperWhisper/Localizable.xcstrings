@@ -30085,48 +30085,94 @@
         }
       }
     },
-    "Only Parakeet shows words while you speak.": {
+    "Only Parakeet and TinyASR show words while you speak.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nur Parakeet zeigt Wörter, während du sprichst."
+            "value": "Nur Parakeet und TinyASR zeigen Wörter, während du sprichst."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Solo Parakeet muestra las palabras mientras hablas."
+            "value": "Solo Parakeet y TinyASR muestran las palabras mientras hablas."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seul Parakeet affiche les mots pendant que vous parlez."
+            "value": "Seuls Parakeet et TinyASR affichent les mots pendant que vous parlez."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Solo Parakeet mostra le parole mentre parli."
+            "value": "Solo Parakeet e TinyASR mostrano le parole mentre parli."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Só o Parakeet mostra as palavras enquanto você fala."
+            "value": "Só o Parakeet e o TinyASR mostram as palavras enquanto você fala."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chỉ Parakeet hiển thị từ trong lúc bạn nói."
+            "value": "Chỉ Parakeet và TinyASR hiển thị từ trong lúc bạn nói."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "只有 Parakeet 能边说边显示文字。"
+            "value": "只有 Parakeet 和 TinyASR 能边说边显示文字。"
+          }
+        }
+      }
+    },
+    "Listening…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hört zu…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escuchando…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À l’écoute…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In ascolto…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvindo…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang nghe…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在聆听…"
           }
         }
       }

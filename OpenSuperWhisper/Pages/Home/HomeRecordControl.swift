@@ -11,7 +11,12 @@ struct HomeRecordControl: View {
     @ObservedObject var viewModel: ContentViewModel
     @ObservedObject private var transcription = TranscriptionService.shared
     @ObservedObject private var queue = TranscriptionQueue.shared
+    @ObservedObject private var streaming = StreamingTranscriptionController.shared
     let trigger: HomeTriggerSummary?
+
+    /// A take recorded from this window shows its length here, and streams its words when the
+    /// engine does, as the bubble shows them for the shortcut's takes.
+    private var showsLiveText: Bool { viewModel.isRecording }
 
     var body: some View {
         VStack(spacing: 10) {
@@ -23,8 +28,15 @@ struct HomeRecordControl: View {
                 ControlNotice(text: errorMessage, retry: nil)
                     .transition(.opacity.combined(with: .move(edge: .bottom)))
             }
+            if showsLiveText {
+                HomeLiveText(confirmed: streaming.confirmedText, volatile: streaming.volatileText,
+                             duration: viewModel.recordingDuration,
+                             streams: IndicatorViewModel.shouldUseLiveStreaming)
+                    .transition(.opacity.combined(with: .move(edge: .bottom)))
+            }
             pill
         }
+        .animation(.easeInOut(duration: 0.2), value: showsLiveText)
         .animation(.easeInOut, value: transcription.engineError)
         .animation(.easeInOut, value: viewModel.errorMessage)
     }
@@ -207,6 +219,52 @@ private struct ControlSegment<Content: View>: View {
 }
 
 /// An error just above the control, with Retry when the model failed to load.
+/// The live transcript card above the record button: the newest four lines, a new line sliding
+/// the others up.
+private struct HomeLiveText: View {
+    let confirmed: String
+    let volatile: String
+    let duration: TimeInterval
+    /// Whether words will come in: without a streaming engine the card is just the timer.
+    let streams: Bool
+
+    private var hasWords: Bool { !confirmed.isEmpty || !volatile.isEmpty }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Circle().fill(Color.red).frame(width: 7, height: 7)
+                Text(verbatim: Self.clock(duration))
+                    .scaledFont(size: 12, weight: .semibold)
+                    .monospacedDigit()
+                    .foregroundColor(STheme.textSecondary)
+                if streams && !hasWords {
+                    Text("Listening…")
+                        .scaledFont(size: 12)
+                        .foregroundColor(STheme.hint)
+                }
+            }
+            if hasWords {
+                LiveCaptionText(confirmed: confirmed, volatile: volatile,
+                                fontSize: 15, lines: 4, settledColor: STheme.textBright)
+            }
+        }
+            .padding(.horizontal, 18).padding(.vertical, 12)
+            .frame(maxWidth: 560)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(STheme.cardBg))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(STheme.border, lineWidth: 1))
+            .shadow(color: .black.opacity(0.25), radius: 12, y: 4)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// "0:42", "12:05", "1:02:09".
+    static func clock(_ seconds: TimeInterval) -> String {
+        let total = max(0, Int(seconds))
+        let h = total / 3600, m = (total % 3600) / 60, s = total % 60
+        return h > 0 ? String(format: "%d:%02d:%02d", h, m, s) : String(format: "%d:%02d", m, s)
+    }
+}
+
 private struct ControlNotice: View {
     let text: String
     let retry: (() -> Void)?

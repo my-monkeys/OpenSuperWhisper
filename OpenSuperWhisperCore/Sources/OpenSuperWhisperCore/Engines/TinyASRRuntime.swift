@@ -21,6 +21,37 @@ enum TinyASRRuntime {
         return UInt32(max(1, min(ProcessInfo.processInfo.activeProcessorCount, 4)))
     }
 
+    private static let cacheLock = NSLock()
+    private static weak var cached: TinyASRModel?
+    private static var cachedPack: URL?
+
+    /// The model for `selected`'s pack, or for the first complete pack if its own is not
+    /// downloaded, with the code to hand tinyASR. The file pass and the live stream share one
+    /// loaded model; it is held weakly, so it goes when the engine and the stream let go of it.
+    static func model(for selected: String, manager: TinyASRModelManager) throws -> (TinyASRModel, String) {
+        let preferred = TinyASREngine.language(for: selected)
+        let available = manager.downloadedLanguages()
+        guard let language = available.contains(preferred) ? preferred : available.first,
+              let entry = TinyASRModels.languageEntry(for: language),
+              entry.version <= nativeVersion else {
+            throw TranscriptionError.contextInitializationFailed
+        }
+        let pack = manager.fileURL(entry)
+        cacheLock.lock()
+        defer { cacheLock.unlock() }
+        if let cached, cachedPack == pack { return (cached, language) }
+        let model = try makeModel(packURL: pack, vadURL: manager.vadURL, paragraphURL: manager.paragraphURL)
+        cached = model
+        cachedPack = pack
+        return (model, language)
+    }
+
+    /// Hotwords as the one title string tinyASR takes its context from; nil when there are none.
+    static func contextTitle(_ hotwords: [String]) -> String? {
+        let clean = hotwords.map { $0.replacingOccurrences(of: "\0", with: " ") }.filter { !$0.isEmpty }
+        return clean.isEmpty ? nil : clean.joined(separator: " | ")
+    }
+
     static func makeModel(packURL: URL, vadURL: URL, paragraphURL: URL?,
                           threads: UInt32 = threadCount) throws -> TinyASRModel {
         guard let pack = try? Data(contentsOf: packURL, options: [.mappedIfSafe]),
@@ -58,15 +89,17 @@ struct TinyASRWord: Codable, Equatable, Sendable {
     static func render(_ words: [TinyASRWord]) -> String {
         var text = ""
         for word in words {
-            if !text.isEmpty && word.join != true { text += " " }
+            // The word after a paragraph model's line break does not carry `join`.
+            if !text.isEmpty && word.join != true && !text.hasSuffix("\n") { text += " " }
             text += word.text
         }
         return text
     }
 }
 
-/// Owns a loaded tinyASR model. Immutable after loading; file recognizers retain it.
-final class TinyASRModel {
+/// Owns a loaded tinyASR model. Immutable after loading; recognizers and live sessions retain it,
+/// and the library lets several of them use it at once.
+final class TinyASRModel: @unchecked Sendable {
     let handle: OpaquePointer
 
     init(pack: Data, vad: Data, paragraph: Data?, threads: UInt32) throws {
@@ -125,13 +158,8 @@ final class TinyASRFileRecognizer {
             throw TinyASRError.native(String(cString: error))
         }
         handle = pointer
-        let clean = hotwords.map { $0.replacingOccurrences(of: "\0", with: " ") }
-            .filter { !$0.isEmpty }
-        if !clean.isEmpty {
-            let title = clean.joined(separator: " | ")
-            title.withCString { text in
-                tinyasr_file_set_context(handle, text, nil, nil, 0)
-            }
+        if let title = TinyASRRuntime.contextTitle(hotwords) {
+            tinyasr_file_set_context(handle, title, nil, nil, 0)
         }
     }
 
