@@ -24,6 +24,9 @@ let package = Package(
     ],
     targets: [
         .binaryTarget(name: "OSWNative", path: "Binaries/OSWNative.xcframework"),
+        // tinyASR's C API (libtinyasr.a, Apache-2.0), built in-process by Scripts/build-tinyasr.sh
+        // from the pinned upstream commit. macOS arm64+x86_64, iOS arm64, iOS Simulator.
+        .binaryTarget(name: "TinyASR", path: "Binaries/TinyASR.xcframework"),
         // macOS only: the vendored sherpa-onnx library has no iOS slice.
         .binaryTarget(name: "SherpaOnnx", path: "Binaries/SherpaOnnx.xcframework"),
         // SenseVoice through sherpa-onnx. Its sources compile to nothing outside Apple Silicon
@@ -36,7 +39,7 @@ let package = Package(
         ),
         .target(
             name: "OpenSuperWhisperCore",
-            dependencies: ["OSWNative", "OSWSenseVoice",
+            dependencies: ["OSWNative", "OSWSenseVoice", "TinyASR",
                            .product(name: "FluidAudio", package: "FluidAudio"),
                            .product(name: "GRDB", package: "GRDB.swift")]
         ),

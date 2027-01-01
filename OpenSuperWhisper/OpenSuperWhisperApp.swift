@@ -675,6 +675,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableOb
             ("Parakeet", ModelCatalog.parakeetModels()),
             ("SenseVoice", ModelCatalog.senseVoiceModels()),
             ("Cohere", ModelCatalog.cohereModels()),
+            ("tinyASR", ModelCatalog.tinyasrModels()),
             ("Remote", ModelCatalog.remoteModels()),
         ]
 

@@ -27,6 +27,7 @@ final class EngineFactoryTests: XCTestCase {
         XCTAssertEqual(kind("remote"), .remote)
         XCTAssertEqual(kind("apple"), .appleSpeech)
         XCTAssertEqual(kind("cohere"), .cohere)
+        XCTAssertEqual(kind("tinyasr"), .tinyASR)
     }
 
     /// SenseVoice ships arm64 only; an Intel Mac that synced the pref gets Whisper.
@@ -46,7 +47,7 @@ final class EngineFactoryTests: XCTestCase {
 
     /// The gates only affect their own engine.
     func testGatesDoNotTouchOtherIds() {
-        for id in ["whisper", "fluidaudio", "remote"] {
+        for id in ["whisper", "fluidaudio", "remote", "tinyasr"] {
             XCTAssertEqual(kind(id, senseVoice: false, appleSpeech: false, cohere: false), kind(id), id)
         }
     }
@@ -85,6 +86,7 @@ final class EngineFactoryTests: XCTestCase {
         XCTAssertEqual(TranscriptionService.isAppleSpeechAvailable, appleSpeechExpected)
         XCTAssertEqual(TranscriptionService.engineKind(forSelectedEngine: "apple"),
                        appleSpeechExpected ? .appleSpeech : .whisper)
+        XCTAssertEqual(TranscriptionService.engineKind(forSelectedEngine: "tinyasr"), .tinyASR)
     }
 
     // MARK: Building
@@ -102,6 +104,8 @@ final class EngineFactoryTests: XCTestCase {
         XCTAssertTrue(remote is RemoteEngine)
         let cohere = await TranscriptionService.buildEngine(.cohere)
         XCTAssertTrue(cohere is CohereEngine)
+        let tinyASR = await TranscriptionService.buildEngine(.tinyASR)
+        XCTAssertTrue(tinyASR is TinyASREngine)
 #if arch(arm64)
         let senseVoice = await TranscriptionService.buildEngine(.senseVoice)
         XCTAssertTrue(senseVoice is SenseVoiceEngine)
@@ -138,6 +142,13 @@ final class EngineFactoryTests: XCTestCase {
     func testFallbackSenseVoiceIgnoresTheIdentifier() {
         XCTAssertEqual(choice("sensevoice", "default"), .senseVoice)
         XCTAssertEqual(choice("sensevoice", "anything"), .senseVoice)
+    }
+
+    /// tinyASR loads the language pack selected by the preferences, so its identifier is ignored
+    /// like SenseVoice's.
+    func testFallbackTinyASRIgnoredIdentifier() {
+        XCTAssertEqual(choice("tinyasr", "default"), .tinyASR)
+        XCTAssertEqual(choice("tinyasr", "anything"), .tinyASR)
     }
 
     /// Suspicious, pinned as is: unlike the loader, which builds Whisper with the selected model,
@@ -182,6 +193,8 @@ final class EngineFactoryTests: XCTestCase {
         let senseVoice = await TranscriptionService.buildFallbackEngine(.senseVoice)
         XCTAssertTrue(senseVoice is SenseVoiceEngine)
 #endif
+        let tinyASR = await TranscriptionService.buildFallbackEngine(.tinyASR)
+        XCTAssertTrue(tinyASR is TinyASREngine)
 #if canImport(FoundationModels)
         if #available(macOS 26.0, *) {
             let apple = await TranscriptionService.buildFallbackEngine(.appleSpeech)

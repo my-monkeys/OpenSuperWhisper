@@ -8,6 +8,11 @@ fi
 ./Scripts/fetch-sherpa.sh
 
 # The core package's binary targets must exist before Swift packages are resolved.
+./Scripts/build-tinyasr.sh
+if [[ $? -ne 0 ]]; then
+    echo "tinyASR build failed!"
+    exit 1
+fi
 ./Scripts/build-native.sh
 if [[ $? -ne 0 ]]; then
     echo "Native build failed!"

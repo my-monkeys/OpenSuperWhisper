@@ -1,0 +1,13 @@
+tinyASR
+Copyright tinyASR contributors (Dmitro Karaush / Telegram)
+https://github.com/dkaraush/tinyasr
+
+Source revision: 82df8aaa266baacd80f54f80459028dd24e55b31
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Local modification for OpenSuperWhisper:
+  no-eh-personality-on-apple.patch restricts the no_std rust_eh_personality stub to Android.
+
+Model files are downloaded at runtime from:
+https://huggingface.co/TelegramMessenger/TinyASR (pinned revision recorded in docs/tinyasr.md).
+Silero VAD (silero_vad.onnx) is MIT-licensed: https://github.com/snakers4/silero-vad

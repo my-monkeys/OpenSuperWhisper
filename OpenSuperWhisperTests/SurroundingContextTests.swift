@@ -134,6 +134,7 @@ final class SurroundingContextTests: XCTestCase {
     func testWhichEnginesCanBeToldWhatToExpect() {
         XCTAssertTrue(EngineCapabilities.supportsFieldContext(engine: "whisper"))
         XCTAssertTrue(EngineCapabilities.supportsFieldContext(engine: "fluidaudio"))
+        XCTAssertTrue(EngineCapabilities.supportsFieldContext(engine: "tinyasr"))
 
         for engine in ["apple", "sensevoice"] {
             XCTAssertFalse(EngineCapabilities.supportsFieldContext(engine: engine), engine)

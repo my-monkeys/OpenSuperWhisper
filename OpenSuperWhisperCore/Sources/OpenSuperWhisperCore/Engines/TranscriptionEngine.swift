@@ -88,6 +88,8 @@ public enum EngineCapabilities {
         "apple": .none,
         // An encoder-decoder with no input for a vocabulary or free text.
         "cohere": .none,
+        // Decoder context from a text hint, as with Parakeet's term list.
+        "tinyasr": .terms,
     ]
 
     /// Every engine id this build knows, sorted so the order does not depend on hashing.
@@ -153,6 +155,10 @@ public enum EngineCapabilities {
             // Both 2.0 models: their 14 languages, and "auto" for their own detection.
             return ["auto", "en", "fr", "de", "es", "it", "pt", "nl", "pl", "el", "ar", "ja", "zh",
                     "ko", "vi"]
+        case "tinyasr":
+            // One recognition takes exactly one code; this slice offers the English and Turkish
+            // packs. Auto-detection (TinyLID) is deferred with the download asset already in place.
+            return TinyASRModels.offeredLanguages
         case "fluidaudio":
             return fluidAudioModelVersion == "v2"
                 ? ["en"]

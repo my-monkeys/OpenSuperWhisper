@@ -52,6 +52,12 @@ public enum ModelCatalog {
         }
     }
 
+    /// tinyASR — one engine entry once at least one language pack is complete on disk.
+    public static func tinyasrModels() -> [DictationModelOption] {
+        guard !TinyASRModelManager.shared.downloadedLanguages().isEmpty else { return [] }
+        return [DictationModelOption(engine: "tinyasr", identifier: "default", displayName: "tinyASR")]
+    }
+
     /// Models advertised by the remote server's /v1/models, cached by the
     /// settings panel when it last fetched. The currently-selected model is
     /// always included even if the cache is empty/stale, so the active choice is
@@ -87,8 +93,8 @@ public enum ModelCatalog {
     /// Every usable model across engines. Used to decide whether switching is
     /// even meaningful (one model → nothing to choose).
     public static func allAvailable() -> [DictationModelOption] {
-        whisperModels() + parakeetModels() + senseVoiceModels() + cohereModels() + appleSpeechModels()
-            + remoteModels()
+        whisperModels() + parakeetModels() + senseVoiceModels() + cohereModels()
+            + tinyasrModels() + appleSpeechModels() + remoteModels()
     }
 
     /// The model currently in effect (active engine + its selected model).
@@ -113,6 +119,8 @@ public enum ModelCatalog {
         case "cohere":
             let model = CohereModels.option(for: prefs.cohereModel)
             return DictationModelOption(engine: "cohere", identifier: model.id, displayName: model.name)
+        case "tinyasr":
+            return DictationModelOption(engine: "tinyasr", identifier: "default", displayName: "tinyASR")
         case "apple":
             return DictationModelOption(engine: "apple", identifier: "default", displayName: "Apple Speech")
         case "remote":
@@ -139,7 +147,7 @@ public enum ModelCatalog {
             prefs.cohereModel = option.identifier
         case "remote":
             prefs.remoteServerModel = option.identifier
-        case "sensevoice", "apple":
+        case "sensevoice", "apple", "tinyasr":
             break  // single model, nothing else to set
         default:
             break

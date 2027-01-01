@@ -56,7 +56,7 @@ final class FieldContextGateTests: XCTestCase {
     /// conjunct changes one of these answers and reddens here. (An engine id the table does not
     /// know is refused, which is what keeps a new id from opening the gate by accident.)
     func testTheGateAnswersFromItsOwnRuleForEveryKnownEngine() {
-        let expected: [String: Bool] = ["whisper": true, "fluidaudio": true,
+        let expected: [String: Bool] = ["whisper": true, "fluidaudio": true, "tinyasr": true,
                                         "remote": false, "apple": false, "sensevoice": false,
                                         "groq": false, "": false]
         for (engine, answer) in expected {
@@ -82,6 +82,8 @@ final class FieldContextGateTests: XCTestCase {
         viewModel.selectedEngine = "whisper"
         XCTAssertTrue(viewModel.canUseFieldContext)
         viewModel.selectedEngine = "fluidaudio"
+        XCTAssertTrue(viewModel.canUseFieldContext)
+        viewModel.selectedEngine = "tinyasr"
         XCTAssertTrue(viewModel.canUseFieldContext)
         viewModel.selectedEngine = "remote"
         XCTAssertFalse(viewModel.canUseFieldContext, "remote would post the text to a server")

@@ -151,7 +151,7 @@ public class TranscriptionService: ObservableObject {
     /// `CaseIterable` so `EngineCapabilities.allEngineIds` can be pinned against every kind:
     /// a new kind whose id never reaches the list is otherwise invisible to the capability test.
     enum EngineKind: Equatable, CaseIterable {
-        case whisper, fluidAudio, senseVoice, remote, appleSpeech, cohere
+        case whisper, fluidAudio, senseVoice, remote, appleSpeech, cohere, tinyASR
     }
 
     /// Which engine a stored `selectedEngine` id gets. Every id the app does not know lands on
@@ -178,6 +178,8 @@ public class TranscriptionService: ObservableObject {
             return senseVoiceAvailable ? .senseVoice : .whisper
         case "remote":
             return .remote
+        case "tinyasr":
+            return .tinyASR
         case "apple":
             // A pref synced from a newer machine; the catalog never offers "apple" there, so
             // quietly fall back.
@@ -204,6 +206,8 @@ public class TranscriptionService: ObservableObject {
             return RemoteEngine()
         case .cohere:
             return CohereEngine()
+        case .tinyASR:
+            return TinyASREngine()
         case .appleSpeech:
 #if canImport(FoundationModels)
             if #available(macOS 26.0, iOS 26.0, *) {
@@ -594,6 +598,7 @@ public class TranscriptionService: ObservableObject {
         case fluidAudio(version: String)
         case appleSpeech
         case senseVoice
+        case tinyASR
         case whisper(modelPathOverride: String?)
     }
 
@@ -618,6 +623,8 @@ public class TranscriptionService: ObservableObject {
         case "sensevoice":
             // SenseVoice has a single model, so the identifier is ignored where it is compiled.
             return senseVoiceAvailable ? .senseVoice : .whisper(modelPathOverride: option.identifier)
+        case "tinyasr":
+            return .tinyASR
         default: // "whisper"
             return .whisper(modelPathOverride: option.identifier)
         }
@@ -647,6 +654,8 @@ public class TranscriptionService: ObservableObject {
             // Unreachable: fallbackEngineChoice never answers .senseVoice where it isn't compiled.
             return await WhisperEngine()
 #endif
+        case .tinyASR:
+            return TinyASREngine()
         case .whisper(let modelPathOverride):
             return await WhisperEngine(modelPathOverride: modelPathOverride)
         }

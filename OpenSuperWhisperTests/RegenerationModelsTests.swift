@@ -49,6 +49,15 @@ final class RegenerationModelsTests: XCTestCase {
                         "default", "whisper-1"])
     }
 
+    func testTinyASRIsKeptAfterCohereAndBeforeApple() {
+        let models = RegenerationModels.usable(.init(
+            cohere: [option("cohere", "2.0-nano")],
+            tinyASR: [option("tinyasr", "default")],
+            appleSpeech: [option("apple", "default")]))
+        XCTAssertEqual(models.map(\.family), [.cohere, .tinyASR, .appleSpeech])
+        XCTAssertEqual(models[1].option.engine, "tinyasr")
+    }
+
     func testAppleSpeechNeedsItsAssetsForTheLanguage() {
         XCTAssertTrue(ModelCatalog.appleSpeechModels(forLanguage: "zz-no-such-language").isEmpty)
     }
