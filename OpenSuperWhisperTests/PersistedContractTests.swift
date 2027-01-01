@@ -157,6 +157,8 @@ final class PersistedContractTests: XCTestCase {
             ("fluidaudio", DictationModelOption(engine: "fluidaudio", identifier: "ultra", displayName: "ultra")),
             ("sensevoice", DictationModelOption(engine: "sensevoice", identifier: "default",
                                                 displayName: "SenseVoice")),
+            ("tinyasr", DictationModelOption(engine: "tinyasr", identifier: "default",
+                                             displayName: "tinyASR")),
             ("apple", DictationModelOption(engine: "apple", identifier: "default", displayName: "Apple Speech")),
             ("remote", DictationModelOption(engine: "remote", identifier: "whisper-1", displayName: "whisper-1")),
             ("groq", nil),

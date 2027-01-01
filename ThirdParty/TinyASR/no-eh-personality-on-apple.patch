@@ -1,0 +1,12 @@
+diff --git a/src/no_std_runtime.rs b/src/no_std_runtime.rs
+index 5ff1bd2..337a49d 100644
+--- a/src/no_std_runtime.rs
++++ b/src/no_std_runtime.rs
+@@ -60,5 +60,7 @@ fn panic(_info: &core::panic::PanicInfo) -> ! {
+ }
+ 
+ /// Builds abort on panic, but Android's precompiled `core`/`alloc` still reference this symbol.
++/// Apple's do not, and another Rust std library in the app defines the same global symbol.
++#[cfg(target_os = "android")]
+ #[unsafe(no_mangle)]
+ pub extern "C" fn rust_eh_personality() {}

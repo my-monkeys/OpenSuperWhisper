@@ -469,7 +469,8 @@ final class AppPreferences {
     @UserDefault(key: "hideMenuBarIcon", defaultValue: false)
     var hideMenuBarIcon: Bool
 
-    /// Show the transcription live (in the indicator) while recording. Parakeet only; opt-in.
+    /// Show the transcription live (in the indicator) while recording. Engines in
+    /// `EngineCapabilities.liveTextEngines` only; opt-in.
     @UserDefault(key: "liveTranscriptionEnabled", defaultValue: false)
     var liveTranscriptionEnabled: Bool
 
@@ -1144,7 +1145,7 @@ final class AppPreferences {
 
     /// Words that end a recording when spoken last, so a take started remotely (a phone Shortcut
     /// sending the trigger over SSH) needs no second press. Empty = off. It is heard on the live
-    /// transcript, so it only works where live transcription runs (Parakeet). (#145)
+    /// transcript, so it only works where live transcription runs (Parakeet, TinyASR). (#145)
     @UserDefault(key: "stopPhrase", defaultValue: "")
     var stopPhrase: String
 

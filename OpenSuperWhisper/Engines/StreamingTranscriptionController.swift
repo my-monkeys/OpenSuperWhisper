@@ -3,7 +3,8 @@ import AVFoundation
 import FluidAudio
 import OpenSuperWhisperCore
 
-/// Drives live (streaming) transcription on the Parakeet/FluidAudio engine.
+/// Drives live (streaming) transcription on the Parakeet/FluidAudio engine, or on TinyASR when that
+/// is the selected engine (`startTinyASR`).
 ///
 /// Owns a `SlidingWindowAsrManager` plus its own microphone tap (an `AVAudioEngine`), running in
 /// parallel with the WAV recorder so playback/history stay intact. Mic buffers are fed to the
@@ -35,6 +36,8 @@ final class StreamingTranscriptionController: ObservableObject {
 
     private let audioEngine = AVAudioEngine()
     private var manager: SlidingWindowAsrManager?
+    /// The TinyASR backend, when the selected engine is TinyASR (`manager` is nil then).
+    private var tinyStream: TinyASRLiveStream?
     private var updatesTask: Task<Void, Never>?
     private var feederTask: Task<Void, Never>?
     private var bufferContinuation: AsyncStream<AVAudioPCMBuffer>.Continuation?
@@ -60,6 +63,11 @@ final class StreamingTranscriptionController: ObservableObject {
         let generation = startGeneration
         confirmedText = ""
         volatileText = ""
+
+        if AppPreferences.shared.selectedEngine == "tinyasr" {
+            try await startTinyASR(boostTerms: boostTerms, generation: generation)
+            return
+        }
 
         let versionString = AppPreferences.shared.fluidAudioModelVersion
         let version = AsrModelVersion(preference: versionString)
@@ -113,30 +121,68 @@ final class StreamingTranscriptionController: ObservableObject {
             }
         }
 
-        // `format: nil`, for the reason SpectrumAnalyzer spells out: a format read here goes stale
-        // while the recorder is still taking the device, and the tap is refused. The manager
-        // converts whatever arrives. The exception is caught for the same reason too — raised
-        // inside this main-actor task, it would leave the app to crash on the next click.
-        let input = audioEngine.inputNode
         do {
-            try ObjCExceptionError.catching {
-                let voiceActivity = self.voiceActivity
-                voiceActivity.reset()
-                input.installTap(onBus: 0, bufferSize: 4096, format: nil) { buffer, _ in
-                    voiceActivity.observe(buffer)
-                    bufferContinuation.yield(buffer)
-                }
-            }
+            try startMicrophone { bufferContinuation.yield($0) }
         } catch {
             await abandonStart(manager)
             throw error
+        }
+        isRunning = true
+    }
+
+    /// Taps the microphone and starts the audio engine; `onBuffer` runs on the audio thread.
+    ///
+    /// `format: nil`, for the reason SpectrumAnalyzer spells out: a format read here goes stale
+    /// while the recorder is still taking the device, and the tap is refused. The backends convert
+    /// whatever arrives. The exception is caught for the same reason too — raised inside this
+    /// main-actor task, it would leave the app to crash on the next click. On a throw nothing is
+    /// left tapped or running.
+    private func startMicrophone(onBuffer: @escaping @Sendable (AVAudioPCMBuffer) -> Void) throws {
+        let input = audioEngine.inputNode
+        try ObjCExceptionError.catching {
+            let voiceActivity = self.voiceActivity
+            voiceActivity.reset()
+            input.installTap(onBus: 0, bufferSize: 4096, format: nil) { buffer, _ in
+                voiceActivity.observe(buffer)
+                onBuffer(buffer)
+            }
         }
         do {
             try ObjCExceptionError.catching { audioEngine.prepare() }
             try audioEngine.start()
         } catch {
             input.removeTap(onBus: 0)
-            await abandonStart(manager)
+            throw error
+        }
+    }
+
+    /// TinyASR live text: its own session on the shared models, fed from the same kind of tap as
+    /// Parakeet's, in parallel with the WAV recorder (which keeps the audio and the history). The
+    /// text inserted at the end still comes from TinyASR's full-context file pass over that WAV.
+    private func startTinyASR(boostTerms: [String], generation: Int) async throws {
+        let language = Settings().selectedLanguage
+        // Loading the models (first use, about a second) and opening the session block: off the
+        // main actor. Updates arrive on the stream's queue and are dropped once this take is over,
+        // so a late one cannot put an old caption on the next recording (#stale-caption).
+        let stream = try await Task.detached(priority: .userInitiated) {
+            try TinyASRLiveStream.make(selectedLanguage: language, contextTerms: boostTerms) { confirmed, volatile in
+                Task { @MainActor [weak self] in
+                    guard let self, generation == self.startGeneration else { return }
+                    self.confirmedText = confirmed
+                    self.volatileText = volatile
+                }
+            }
+        }.value
+        guard generation == startGeneration else {
+            stream.cancel()
+            return
+        }
+        tinyStream = stream
+        do {
+            try startMicrophone { stream.append($0) }
+        } catch {
+            stream.cancel()
+            tinyStream = nil
             throw error
         }
         isRunning = true
@@ -153,6 +199,14 @@ final class StreamingTranscriptionController: ObservableObject {
     /// Stops streaming and returns the complete transcript (nil if streaming wasn't running).
     func finish() async -> String? {
         startGeneration &+= 1  // abort any start() still in setup
+        if isRunning, let stream = tinyStream {
+            stopAudio()
+            tinyStream = nil
+            let text = await Task.detached(priority: .userInitiated) { stream.finish() }.value
+            confirmedText = ""
+            volatileText = ""
+            return text
+        }
         guard isRunning, let manager = manager else { return nil }
         stopAudio()
         let text = try? await manager.finish()
@@ -167,6 +221,8 @@ final class StreamingTranscriptionController: ObservableObject {
         startGeneration &+= 1  // abort any start() still in setup
         guard isRunning else { return }
         stopAudio()
+        tinyStream?.cancel()
+        tinyStream = nil
         await manager?.cancel()
         manager = nil
         confirmedText = ""

@@ -86,6 +86,7 @@ final class TestIsolationTests: XCTestCase {
         try assertInsideTestRoot(WhisperModelManager.shared.modelsDirectory, "whisper models")
         try assertInsideTestRoot(LLMModelManager.shared.modelsDirectory, "LLM models")
         try assertInsideTestRoot(SenseVoiceModelManager.shared.modelDirectory, "SenseVoice model")
+        try assertInsideTestRoot(TinyASRModelManager.shared.modelsDirectory, "tinyASR models")
         try assertInsideTestRoot(AgentBridge.directory, "agents folder")
         try assertInsideTestRoot(Settings.promptFileURL, "Whisper prompt file")
     }
@@ -117,5 +118,6 @@ final class TestIsolationTests: XCTestCase {
         XCTAssertEqual(WhisperModelManager.modelsDirectory(in: root).path, "\(expectedRoot)/whisper-models")
         XCTAssertEqual(LLMModelManager.modelsDirectory(in: root).path, "\(expectedRoot)/llm-models")
         XCTAssertEqual(SenseVoiceModelManager.modelDirectory(in: root).path, "\(expectedRoot)/sensevoice-model")
+        XCTAssertEqual(TinyASRModelManager(storageRoot: root).modelsDirectory.path, "\(expectedRoot)/TinyASR")
     }
 }

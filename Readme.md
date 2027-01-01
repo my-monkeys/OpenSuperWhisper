@@ -51,8 +51,9 @@ permissions (microphone, and Accessibility to type into other apps), and a first
   modifiers together, or a mouse button. Hold to talk and release to insert, or tap to start and
   tap again to stop. Extras: lock a long dictation with Space, dictate and press Return in one go,
   paste the last dictation again.
-- 💬 **Watch it as you speak.** With Parakeet, the words appear live in the recording bubble (in a
-  capsule of their own next to the waveform, with Liquid Glass). Say a **stop phrase** ("over and out") to end the
+- 💬 **Watch it as you speak.** With Parakeet or tinyASR, the words appear live in the recording bubble (in a
+  capsule of their own next to the waveform, with Liquid Glass), and in the main window when you
+  record from there. Say a **stop phrase** ("over and out") to end the
   dictation hands-free, and optionally press Return after it.
 - 📍 **A bubble where you want it.** Near the cursor, at an edge of the screen, docked in the notch
   (a drawn one on Macs without), or wherever you drag it. Liquid Glass on macOS 26. Choose which
@@ -68,7 +69,7 @@ permissions (microphone, and Accessibility to type into other apps), and a first
   Translation to English with Whisper. The interface is in English, French, German, Spanish,
   Italian, Portuguese (BR), Vietnamese and Simplified Chinese, light or dark.
 
-## Six engines
+## Seven engines
 
 | Engine | Runs | Best for |
 |---|---|---|
@@ -76,6 +77,7 @@ permissions (microphone, and Accessibility to type into other apps), and a first
 | **Whisper** ([whisper.cpp](https://github.com/ggerganov/whisper.cpp)) | On-device | Accuracy, about 99 languages, translation to English |
 | **SenseVoice** ([sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx)) | On-device | Chinese, Cantonese, English, Japanese, Korean |
 | **Cohere Transcribe 2** ([FluidAudio](https://github.com/AntinomyCollective/FluidAudio)) | On-device, Apple Silicon | 14 languages with language detection, Nano or the larger full model |
+| **tinyASR** ([tinyasr](https://github.com/dkaraush/tinyasr)) | On-device | Small download (about 35 MB per pack) with live text, English and Turkish |
 | **Apple Speech** | On-device, built into macOS 26 | Nothing to download, models managed by macOS |
 | **Remote** | Your server | Any OpenAI-compatible endpoint: Groq preset, LiteLLM, [speaches](https://github.com/speaches-ai/speaches), a box on your LAN |
 

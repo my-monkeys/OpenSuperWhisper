@@ -10,11 +10,11 @@ import XCTest
 /// avoids depending on an answer I cannot verify on this machine.
 final class FieldContextCapabilityTests: CoreTestCase {
 
-    /// `allEngineIds` is the one list, so it has to be a list: six ids, no duplicates, and every
+    /// `allEngineIds` is the one list, so it has to be a list: seven ids, no duplicates, and every
     /// one of them answered.
     func testEveryEngineIdIsListedOnceAndHasAMode() {
-        XCTAssertEqual(EngineCapabilities.allEngineIds.count, 6)
-        XCTAssertEqual(Set(EngineCapabilities.allEngineIds).count, 6,
+        XCTAssertEqual(EngineCapabilities.allEngineIds.count, 7)
+        XCTAssertEqual(Set(EngineCapabilities.allEngineIds).count, 7,
                        "a duplicate id is not a list")
 
         for id in EngineCapabilities.allEngineIds {
@@ -22,7 +22,7 @@ final class FieldContextCapabilityTests: CoreTestCase {
             case .prose:
                 XCTAssertEqual(id, "whisper")
             case .terms:
-                XCTAssertEqual(id, "fluidaudio")
+                XCTAssertTrue(["fluidaudio", "tinyasr"].contains(id), id)
             case .remoteExcluded:
                 XCTAssertEqual(id, "remote")
             case .none:
@@ -81,6 +81,7 @@ final class FieldContextCapabilityTests: CoreTestCase {
         XCTAssertFalse(EngineCapabilities.supportsFieldContext(engine: "apple"))
         XCTAssertFalse(EngineCapabilities.supportsFieldContext(engine: "sensevoice"))
         XCTAssertFalse(EngineCapabilities.supportsFieldContext(engine: "cohere"))
+        XCTAssertTrue(EngineCapabilities.supportsFieldContext(engine: "tinyasr"))
     }
 
     /// The derivation a shorthand gets wrong. `.remoteExcluded` is not `.none`, so `mode != .none`
@@ -106,10 +107,13 @@ final class FieldContextCapabilityTests: CoreTestCase {
     func testTheCapableEnginesConformToTheirProtocol() {
         XCTAssertNotNil(WhisperEngine.self as? ProseContextEngine.Type)
         XCTAssertNotNil(FluidAudioEngine.self as? TermContextEngine.Type)
+        let tinyType: Any.Type = TinyASREngine.self
+        XCTAssertNotNil(tinyType as? TermContextEngine.Type)
 
         // And not to the wrong one: prose handed to a terms engine would run a spelling pass for
         // nothing, and a term list handed to Whisper would replace its prompt with vocabulary.
         XCTAssertNil(WhisperEngine.self as? TermContextEngine.Type)
         XCTAssertNil(FluidAudioEngine.self as? ProseContextEngine.Type)
+        XCTAssertNil(TinyASREngine.self as? ProseContextEngine.Type)
     }
 }

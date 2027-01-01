@@ -24,6 +24,9 @@ enum Fixtures {
     /// 11 s of JFK's inaugural address, 16 kHz mono.
     static let jfkWav = repoRoot.appendingPathComponent("jfk.wav")
 
+    /// Six seconds of Turkish speech from macOS `say -v Yelda`, 16 kHz mono, for tinyASR.
+    static let tinyASRTrWav = repoRoot.appendingPathComponent("OpenSuperWhisperCore/Tests/Fixtures/tinyasr-tr.wav")
+
     /// The smallest English Whisper model, about 75 MB.
     static let tinyEnModel = repoRoot.appendingPathComponent("ggml-tiny.en.bin")
 

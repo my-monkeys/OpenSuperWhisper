@@ -67,7 +67,16 @@ jobs:
         with:
           submodules: recursive
       - name: Install dependencies
-        run: brew install cmake rust
+        run: brew install cmake
+      - name: Install Rust with the tinyASR targets
+        run: |
+          [ -x "$HOME/.cargo/bin/rustup" ] \
+            || curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
+          "$HOME/.cargo/bin/rustup" toolchain install stable --profile minimal \
+            --target aarch64-apple-darwin --target x86_64-apple-darwin \
+            --target aarch64-apple-ios --target aarch64-apple-ios-sim --target x86_64-apple-ios
+          "$HOME/.cargo/bin/rustup" default stable
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
       - name: Set up Ruby (for xcpretty)
         uses: ruby/setup-ruby@v1
         with:
@@ -87,7 +96,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: OpenSuperWhisperCore/Binaries
-          key: ${{ steps.native-key.outputs.key }}-${{ hashFiles('Scripts/build-native.sh', 'Scripts/fetch-sherpa.sh', 'libwhisper/CMakeLists.txt') }}
+          key: ${{ steps.native-key.outputs.key }}-${{ hashFiles('Scripts/build-native.sh', 'Scripts/fetch-sherpa.sh', 'Scripts/build-tinyasr.sh', 'ThirdParty/TinyASR/no-eh-personality-on-apple.patch', 'libwhisper/CMakeLists.txt') }}
       - name: Build with run.sh
         run: ./run.sh build
       # Serial, on run.sh's derived data, its package checkouts and the core's
@@ -169,7 +178,16 @@ jobs:
         with:
           submodules: recursive
       - name: Install dependencies
-        run: brew install cmake rust
+        run: brew install cmake
+      - name: Install Rust with the tinyASR targets
+        run: |
+          [ -x "$HOME/.cargo/bin/rustup" ] \
+            || curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
+          "$HOME/.cargo/bin/rustup" toolchain install stable --profile minimal \
+            --target aarch64-apple-darwin --target x86_64-apple-darwin \
+            --target aarch64-apple-ios --target aarch64-apple-ios-sim --target x86_64-apple-ios
+          "$HOME/.cargo/bin/rustup" default stable
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
       - name: Compute the native build cache key
         id: native-key
         run: |
@@ -180,11 +198,11 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: OpenSuperWhisperCore/Binaries
-          key: ${{ steps.native-key.outputs.key }}-all-${{ hashFiles('Scripts/build-native.sh', 'Scripts/fetch-sherpa.sh', 'libwhisper/CMakeLists.txt') }}
+          key: ${{ steps.native-key.outputs.key }}-all-${{ hashFiles('Scripts/build-native.sh', 'Scripts/fetch-sherpa.sh', 'Scripts/build-tinyasr.sh', 'ThirdParty/TinyASR/no-eh-personality-on-apple.patch', 'libwhisper/CMakeLists.txt') }}
       # Before run.sh, so the stamp already covers the macOS slices run.sh asks for.
       - name: Build the native slices for macOS and iOS
         timeout-minutes: 45
-        run: Scripts/fetch-sherpa.sh && Scripts/build-native.sh all
+        run: Scripts/fetch-sherpa.sh && Scripts/build-native.sh all && Scripts/build-tinyasr.sh
       # Saved as soon as it is built: actions/cache only saves when the whole job succeeds, so a
       # red test run would throw the native build away and every retry would redo it.
       - name: Save the native xcframeworks
@@ -264,7 +282,9 @@ jobs:
         run: |
           [ -x "$HOME/.cargo/bin/rustup" ] \
             || curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
-          "$HOME/.cargo/bin/rustup" toolchain install stable --profile minimal --target aarch64-apple-darwin --target x86_64-apple-darwin
+          "$HOME/.cargo/bin/rustup" toolchain install stable --profile minimal \
+            --target aarch64-apple-darwin --target x86_64-apple-darwin \
+            --target aarch64-apple-ios --target aarch64-apple-ios-sim --target x86_64-apple-ios
           "$HOME/.cargo/bin/rustup" default stable
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
       - name: Build Release for x86_64, unsigned
@@ -317,7 +337,16 @@ jobs:
           # Nothing after the checkout needs the token, so it is not left in .git/config.
           persist-credentials: false
       - name: Install dependencies
-        run: brew install cmake rust
+        run: brew install cmake
+      - name: Install Rust with the tinyASR targets
+        run: |
+          [ -x "$HOME/.cargo/bin/rustup" ] \
+            || curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
+          "$HOME/.cargo/bin/rustup" toolchain install stable --profile minimal \
+            --target aarch64-apple-darwin --target x86_64-apple-darwin \
+            --target aarch64-apple-ios --target aarch64-apple-ios-sim --target x86_64-apple-ios
+          "$HOME/.cargo/bin/rustup" default stable
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
       - name: Compute the native build cache key
         id: native-key
         run: |
@@ -328,10 +357,10 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: OpenSuperWhisperCore/Binaries
-          key: ${{ steps.native-key.outputs.key }}-all-${{ hashFiles('Scripts/build-native.sh', 'Scripts/fetch-sherpa.sh', 'libwhisper/CMakeLists.txt') }}
+          key: ${{ steps.native-key.outputs.key }}-all-${{ hashFiles('Scripts/build-native.sh', 'Scripts/fetch-sherpa.sh', 'Scripts/build-tinyasr.sh', 'ThirdParty/TinyASR/no-eh-personality-on-apple.patch', 'libwhisper/CMakeLists.txt') }}
       - name: Build the native slices for macOS and iOS
         timeout-minutes: 45
-        run: Scripts/fetch-sherpa.sh && Scripts/build-native.sh all
+        run: Scripts/fetch-sherpa.sh && Scripts/build-native.sh all && Scripts/build-tinyasr.sh
       - name: Save the native xcframeworks
         if: ${{ steps.native-cache.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@v6

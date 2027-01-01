@@ -13,6 +13,8 @@ extension DictationModelOption {
             let file = URL(fileURLWithPath: identifier).lastPathComponent
             return SettingsDownloadableModels.availableModels.first { $0.filename == file }.map { "Whisper \($0.name)" }
                 ?? displayName
+        case "tinyasr":
+            return "tinyASR"
         default:
             return displayName
         }

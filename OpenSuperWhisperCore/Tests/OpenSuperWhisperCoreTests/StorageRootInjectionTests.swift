@@ -39,6 +39,12 @@ final class StorageRootInjectionTests: CoreTestCase {
         XCTAssertEqual(manager.modelDirectory, root.appendingPathComponent("sensevoice-model"))
     }
 
+    func testTinyASRModelManagerLooksUnderTheGivenRoot() {
+        let manager = TinyASRModelManager(storageRoot: root)
+
+        XCTAssertEqual(manager.modelsDirectory, root.appendingPathComponent("TinyASR"))
+    }
+
     @MainActor
     func testRecordingStoreOpensItsDatabaseUnderTheGivenRoot() {
         _ = RecordingStore(storageRoot: root)

@@ -239,7 +239,8 @@ enum AudioPCMConverter {
         return result.isEmpty ? nil : result
     }
     
-    private static func appendMixedSamples(from buffer: AVAudioPCMBuffer, to output: inout [Float]) {
+    /// Appends the mix of the channels that carry signal.
+    static func appendMixedSamples(from buffer: AVAudioPCMBuffer, to output: inout [Float]) {
         let frameCount = Int(buffer.frameLength)
         guard frameCount > 0, let channelData = buffer.floatChannelData else { return }
         

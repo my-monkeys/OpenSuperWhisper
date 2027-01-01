@@ -7,7 +7,7 @@ final class PromptCapabilityTests: XCTestCase {
     func testOnlyWhisperAndTheRemoteEngineReadThePrompt() {
         XCTAssertTrue(EngineCapabilities.readsPrompt(engine: "whisper"))
         XCTAssertTrue(EngineCapabilities.readsPrompt(engine: "remote"))
-        for engine in ["fluidaudio", "sensevoice", "apple"] {
+        for engine in ["fluidaudio", "sensevoice", "tinyasr", "apple"] {
             XCTAssertFalse(EngineCapabilities.readsPrompt(engine: engine), engine)
         }
     }

@@ -49,6 +49,12 @@ final class ModelCatalogActiveOptionTests: CoreTestCase {
         XCTAssertEqual(ModelCatalog.activeOption()?.identifier, "2.0-nano")
     }
 
+    func testTinyASRUsesADefaultIdentifier() {
+        prefs.selectedEngine = "tinyasr"
+        XCTAssertEqual(ModelCatalog.activeOption(),
+                       DictationModelOption(engine: "tinyasr", identifier: "default", displayName: "tinyASR"))
+    }
+
     func testARemoteModelIsTrimmed() {
         prefs.selectedEngine = "remote"
         prefs.remoteServerModel = "  whisper-1 \n"

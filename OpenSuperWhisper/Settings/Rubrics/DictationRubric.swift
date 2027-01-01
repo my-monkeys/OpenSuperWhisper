@@ -315,7 +315,7 @@ struct DictationRubric: View {
 
     // MARK: - While dictating
 
-    private var isParakeet: Bool { viewModel.selectedEngine == "fluidaudio" }
+    private var hasLiveText: Bool { EngineCapabilities.supportsLiveText(engine: viewModel.selectedEngine) }
 
     private var whileDictatingGroup: some View {
         SettingsGroup("While dictating") {
@@ -326,11 +326,11 @@ struct DictationRubric: View {
                 SSwitch(isOn: $viewModel.playSoundOnRecordStop)
             }
             SettingRow("Live text",
-                       hint: isParakeet ? "Words appear while you speak." : "Only Parakeet shows words while you speak.",
-                       badge: ("Parakeet", .engine)) {
+                       hint: hasLiveText ? "Words appear while you speak." : "Only Parakeet and TinyASR show words while you speak.",
+                       badge: ("Parakeet / TinyASR", .engine)) {
                 SSwitch(isOn: $viewModel.liveTranscriptionEnabled)
-                    .disabled(!isParakeet)
-                    .opacity(isParakeet ? 1 : 0.5)
+                    .disabled(!hasLiveText)
+                    .opacity(hasLiveText ? 1 : 0.5)
             }
             SettingRow("Type directly into the app",
                        hint: "Inserts confirmed words at the cursor while you dictate. Dictionary and style apply at the end.",
@@ -355,7 +355,7 @@ struct DictationRubric: View {
     // MARK: - Voice commands
 
     /// The stop phrase is heard on the live caption, so it only works while live text runs.
-    private var stopPhraseAvailable: Bool { viewModel.liveTranscriptionEnabled && isParakeet }
+    private var stopPhraseAvailable: Bool { viewModel.liveTranscriptionEnabled && hasLiveText }
     private var stopPhraseSet: Bool { !viewModel.stopPhrase.trimmingCharacters(in: .whitespaces).isEmpty }
 
     private var voiceCommandsGroup: some View {
@@ -363,7 +363,7 @@ struct DictationRubric: View {
             SettingRow("Stop phrase",
                        hint: stopPhraseAvailable
                        ? "Saying it as your last words ends the dictation, and it is left out of the text. Empty = off."
-                       : "Turn on Live text (Parakeet) to use it.",
+                       : "Turn on Live text (Parakeet / TinyASR) to use it.",
                        advanced: true) {
                 STextField("over and out", text: $viewModel.stopPhrase, width: 180)
                     .disabled(!stopPhraseAvailable)

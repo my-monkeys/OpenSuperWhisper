@@ -51,9 +51,14 @@ class ContentViewModel: ObservableObject {
     /// to a previous take; an injected publisher is subscribed as-is. `takeIsLive` is read when a
     /// message lands: a refusal already past the recorder's live-take guard can still be delivered
     /// after the next take has claimed the recorder, and that take's UI is not ours to reset.
+    ///
+    /// `recordingStates` and `liveText` are injectable for the same reason.
     init(startFailures: AnyPublisher<String?, Never> =
             AudioRecorder.shared.$startFailureMessage.dropFirst().eraseToAnyPublisher(),
-         takeIsLive: @escaping () -> Bool = { AudioRecorder.shared.currentRecordingURL != nil }) {
+         takeIsLive: @escaping () -> Bool = { AudioRecorder.shared.currentRecordingURL != nil },
+         recordingStates: AnyPublisher<Bool, Never> = AudioRecorder.shared.$isRecording.eraseToAnyPublisher(),
+         liveText: HomeLiveTextStream = .shared) {
+        self.liveText = liveText
         recorder.$isConnecting
             .receive(on: RunLoop.main)
             .sink { [weak self] isConnecting in
@@ -67,10 +72,16 @@ class ContentViewModel: ObservableObject {
             }
             .store(in: &cancellables)
         
-        recorder.$isRecording
+        recordingStates
             .receive(on: RunLoop.main)
             .sink { [weak self] isRecording in
                 guard let self = self else { return }
+                if isRecording {
+                    self.liveTextTakeWentLive = self.ownsLiveText
+                } else if self.liveTextTakeWentLive {
+                    // The recorder ended the take by itself (the microphone dropped out).
+                    self.stopLiveText()
+                }
                 if isRecording && self.state != .decoding {
                     self.state = .recording
                     self.startBlinking()
@@ -100,6 +111,7 @@ class ContentViewModel: ObservableObject {
                 self.stopDurationTimer()
                 self.recordingDuration = 0
                 self.state = .idle
+                if self.ownsLiveText { self.stopLiveText() }
                 self.showError(message)
             }
             .store(in: &cancellables)
@@ -283,6 +295,52 @@ class ContentViewModel: ObservableObject {
         Task.detached { [recorder] in
             recorder.startRecording()
         }
+        startLiveText()
+    }
+
+    /// Bumped by every start and stop of the live text, so a start that finishes after its take
+    /// ended tears its stream down.
+    private var liveTextTake = 0
+    private let liveText: HomeLiveTextStream
+    /// Whether the live text running is this window's. The recorder is shared with the bubble,
+    /// whose takes end its own stream.
+    private var ownsLiveText = false
+    /// Whether the recorder has reported the take that owns the live text as recording. It also
+    /// publishes `false` while a take is starting, which must not end that take's live text.
+    private var liveTextTakeWentLive = false
+
+    /// Live text for a take recorded from this window, as the shortcut's takes get on the
+    /// bubble: the stream runs beside the recorder and Home shows it above the record button.
+    /// Preview only: the text itself still comes from the file pass on stop. Same conditions as
+    /// the bubble (live text on, an engine that streams, no transcription already running).
+    func startLiveText() {
+        guard liveText.isAvailable() else { return }
+        liveTextTake &+= 1
+        let take = liveTextTake
+        ownsLiveText = true
+        liveTextTakeWentLive = false
+        let terms = RecognitionBoost.terms(dictionary: AppPreferences.shared.dictionaryBoostTerms,
+                                           snippets: AppPreferences.shared.dictationSnippetTriggers)
+        Task { @MainActor in
+            do {
+                try await liveText.start(terms)
+                // Stopped or cancelled while the stream was still starting. Not read from
+                // `state`: it passes through .idle while the recorder comes up, and the stream
+                // was torn down at once on every take after the first.
+                if take != self.liveTextTake {
+                    await liveText.cancel()
+                }
+            } catch {
+                Diag.mark("home live text start failed: \(error)")
+            }
+        }
+    }
+
+    private func stopLiveText() {
+        liveTextTake &+= 1
+        ownsLiveText = false
+        liveTextTakeWentLive = false
+        Task { [liveText] in await liveText.cancel() }
     }
 
     /// Discard the in-progress main-window recording (Esc): throw the audio away instead
@@ -291,6 +349,7 @@ class ContentViewModel: ObservableObject {
         guard state == .recording || state == .connecting else { return }
         removeEscapeMonitor()
         recorder.cancelRecording()
+        stopLiveText()
         stopBlinking()
         stopDurationTimer()
         recordingDuration = 0
@@ -324,6 +383,7 @@ class ContentViewModel: ObservableObject {
         stopDurationTimer()
 
         IndicatorWindowManager.shared.hide()
+        stopLiveText()
 
         if let tempURL = recorder.stopRecording().url {
             Task { [weak self] in

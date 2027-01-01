@@ -49,6 +49,7 @@ final class FieldContextStructuralGuardTests: XCTestCase {
         "OpenSuperWhisper/Utils/UpdateChecker.swift",
         "OpenSuperWhisperCore/Sources/OpenSuperWhisperCore/Engines/RemoteEngine.swift",
         "OpenSuperWhisperCore/Sources/OpenSuperWhisperCore/Engines/SenseVoiceModelManager.swift",
+        "OpenSuperWhisperCore/Sources/OpenSuperWhisperCore/Engines/TinyASRModelManager.swift",
         "OpenSuperWhisperCore/Sources/OpenSuperWhisperCore/LLMModelManager.swift",
         "OpenSuperWhisperCore/Sources/OpenSuperWhisperCore/Utils/LLMCleanup/OllamaBackend.swift",
         "OpenSuperWhisperCore/Sources/OpenSuperWhisperCore/Utils/LLMCleanup/OllamaThinking.swift",

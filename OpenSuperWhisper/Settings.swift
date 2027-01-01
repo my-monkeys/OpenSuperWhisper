@@ -159,6 +159,17 @@ class SettingsViewModel: ObservableObject {
         }
     }
 
+    /// Selecting a tinyASR language pack activates the engine and its language together: tinyASR
+    /// takes exactly one language per recognition, and the pack the user downloaded is the one
+    /// they mean to dictate in.
+    func selectTinyASR(language: String) {
+        selectedLanguage = language
+        MainActor.assumeIsolated {
+            ModelSelectionStore.shared.select(DictationModelOption(
+                engine: "tinyasr", identifier: "default", displayName: "tinyASR"))
+        }
+    }
+
     func selectAppleSpeech() {
         MainActor.assumeIsolated {
             ModelSelectionStore.shared.select(DictationModelOption(

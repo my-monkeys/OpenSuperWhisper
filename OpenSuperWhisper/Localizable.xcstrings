@@ -30085,48 +30085,94 @@
         }
       }
     },
-    "Only Parakeet shows words while you speak.": {
+    "Only Parakeet and TinyASR show words while you speak.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nur Parakeet zeigt Wörter, während du sprichst."
+            "value": "Nur Parakeet und TinyASR zeigen Wörter, während du sprichst."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Solo Parakeet muestra las palabras mientras hablas."
+            "value": "Solo Parakeet y TinyASR muestran las palabras mientras hablas."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seul Parakeet affiche les mots pendant que vous parlez."
+            "value": "Seuls Parakeet et TinyASR affichent les mots pendant que vous parlez."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Solo Parakeet mostra le parole mentre parli."
+            "value": "Solo Parakeet e TinyASR mostrano le parole mentre parli."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Só o Parakeet mostra as palavras enquanto você fala."
+            "value": "Só o Parakeet e o TinyASR mostram as palavras enquanto você fala."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chỉ Parakeet hiển thị từ trong lúc bạn nói."
+            "value": "Chỉ Parakeet và TinyASR hiển thị từ trong lúc bạn nói."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "只有 Parakeet 能边说边显示文字。"
+            "value": "只有 Parakeet 和 TinyASR 能边说边显示文字。"
+          }
+        }
+      }
+    },
+    "Listening…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hört zu…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escuchando…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À l’écoute…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In ascolto…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvindo…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang nghe…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在聆听…"
           }
         }
       }
@@ -40757,48 +40803,48 @@
         }
       }
     },
-    "Turn on Live text (Parakeet) to use it.": {
+    "Turn on Live text (Parakeet / TinyASR) to use it.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schalte „Live-Text“ (Parakeet) ein, um es zu nutzen."
+            "value": "Schalte „Live-Text“ (Parakeet / TinyASR) ein, um es zu nutzen."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Activa Texto en directo (Parakeet) para usarlo."
+            "value": "Activa Texto en directo (Parakeet / TinyASR) para usarlo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Activez Texte en direct (Parakeet) pour l'utiliser."
+            "value": "Activez Texte en direct (Parakeet / TinyASR) pour l'utiliser."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Attiva Testo dal vivo (Parakeet) per usarlo."
+            "value": "Attiva Testo dal vivo (Parakeet / TinyASR) per usarlo."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ative Texto ao vivo (Parakeet) para usar isto."
+            "value": "Ative Texto ao vivo (Parakeet / TinyASR) para usar isto."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bật Văn bản trực tiếp (Parakeet) để sử dụng."
+            "value": "Bật Văn bản trực tiếp (Parakeet / TinyASR) để sử dụng."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "开启 Live text（Parakeet）后方可使用。"
+            "value": "开启 Live text（Parakeet / TinyASR）后方可使用。"
           }
         }
       }
@@ -63835,6 +63881,98 @@
           "stringUnit": {
             "state": "translated",
             "value": "帮助模型识别罕见、独特的词。对简短、常用的词，它可能矫枉过正，让模型开始到处“听到”这个词，例如把“Mais”写成“Maxim”：这类词请关闭它。替换规则仍然生效，AI 清理也会保留该词的写法。"
+          }
+        }
+      }
+    },
+    "Small, on this Mac": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klein, auf diesem Mac"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pequeño, en este Mac"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Petit, sur ce Mac"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piccolo, su questo Mac"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pequeno, neste Mac"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhỏ gọn, trên máy Mac này"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小巧，在本机运行"
+          }
+        }
+      }
+    },
+    "Language packs are downloaded once and stored on this Mac. Dictation then runs fully offline.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprachpakete werden einmal heruntergeladen und auf diesem Mac gespeichert. Diktieren läuft danach vollständig offline."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los paquetes de idioma se descargan una vez y se guardan en este Mac. Después, el dictado funciona completamente sin conexión."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les paquets de langue sont téléchargés une fois et enregistrés sur ce Mac. La dictée fonctionne ensuite entièrement hors ligne."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I pacchetti lingua vengono scaricati una volta e salvati su questo Mac. La dettatura funziona poi completamente offline."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os pacotes de idioma são baixados uma vez e armazenados neste Mac. A ditadura funciona totalmente offline depois."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gói ngôn ngữ được tải xuống một lần và lưu trên máy Mac này. Sau đó, việc đọc chính tả chạy hoàn toàn ngoại tuyến."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "语言包只需下载一次并存储在此 Mac 上。之后听写完全离线运行。"
           }
         }
       }
